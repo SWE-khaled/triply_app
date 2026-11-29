@@ -49,9 +49,18 @@ class _HomeScreenState extends State<HomeScreen> {
   /// scrolling a card out of view does not reset its session-local flag.
   final Map<String, PlaceFavoriteCubit> _favoriteCubits = {};
 
+  /// Drives the status-bar background: hidden at the top, shown once the
+  /// user scrolls down.
+  final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<bool> _showStatusBarBg = ValueNotifier(false);
+
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(() {
+      final show = _scrollController.offset > 20;
+      if (_showStatusBarBg.value != show) _showStatusBarBg.value = show;
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<HomePlacesCubit>().load();
@@ -62,6 +71,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    _scrollController.dispose();
+    _showStatusBarBg.dispose();
     for (final cubit in _favoriteCubits.values) {
       cubit.close();
     }
@@ -84,50 +95,74 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       extendBody: true,
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            BlocBuilder<HomeCubit, HomeState>(
-              builder: (context, _) {
-                return _buildHeroHeader(context, photoUrl, name);
-              },
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            controller: _scrollController,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                BlocBuilder<HomeCubit, HomeState>(
+                  builder: (context, _) {
+                    return _buildHeroHeader(context, photoUrl, name);
+                  },
+                ),
+                const SizedBox(height: 16),
+                _buildPlacesSection(context),
+                const SizedBox(height: 24),
+                _buildGuidesSection(context),
+                const SizedBox(height: 12),
+                _buildTripsSection(context),
+                const SizedBox(height: 24),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    'Travelers in Egypt',
+                    style: AppTextStyles.sectionTitle.copyWith(
+                      color: AppThemeColors.resolve(
+                        context,
+                        light: AppColors.textDark,
+                        dark: AppThemeDark.homeSectionTitle,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: CommunityBanner(
+                    // TODO(Figma): no destination in Figma yet.
+                    onJoinTap: () {},
+                  ),
+                ),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: CommunityStatsRow(),
+                ),
+                const SizedBox(height: 84),
+              ],
             ),
-            const SizedBox(height: 16),
-            _buildPlacesSection(context),
-            const SizedBox(height: 24),
-            _buildGuidesSection(context),
-            const SizedBox(height: 12),
-            _buildTripsSection(context),
-            const SizedBox(height: 24),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                'Travelers in Egypt',
-                style: AppTextStyles.sectionTitle.copyWith(
-                  color: AppThemeColors.resolve(
-                    context,
-                    light: AppColors.textDark,
-                    dark: AppThemeDark.homeSectionTitle,
+          ),
+          // Status-bar background: invisible at the top, fades in on scroll.
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: ValueListenableBuilder<bool>(
+              valueListenable: _showStatusBarBg,
+              builder: (context, show, _) => IgnorePointer(
+                child: AnimatedOpacity(
+                  duration: const Duration(milliseconds: 200),
+                  opacity: show ? 1 : 0,
+                  child: Container(
+                    height: MediaQuery.of(context).padding.top,
+                    color: Theme.of(context).scaffoldBackgroundColor,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: CommunityBanner(
-                // TODO(Figma): no destination in Figma yet.
-                onJoinTap: () {},
-              ),
-            ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: CommunityStatsRow(),
-            ),
-            const SizedBox(height: 84),
-          ],
-        ),
+          ),
+        ],
       ),
       floatingActionButton: ChatUnreadBuilder(
         builder: (context, unread) => Stack(
@@ -447,7 +482,12 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 48, 16, 24),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          MediaQuery.of(context).padding.top + 12,
+          16,
+          24,
+        ),
         decoration: BoxDecoration(
           color: Colors.black.withValues(alpha: 0.25),
           borderRadius: const BorderRadius.only(

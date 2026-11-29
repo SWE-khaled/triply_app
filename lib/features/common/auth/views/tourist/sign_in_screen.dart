@@ -332,17 +332,6 @@ class _SignInScreenState extends State<SignInScreen> {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          Expanded(
-                            child: _socialButton(
-                              label: 'Apple',
-                              assetPath: 'assets/images/icon/apple_logo.png',
-                              onPressed: isSubmitting
-                                  ? null
-                                  : () {
-                                      // TODO: implement Apple sign-in
-                                    },
-                            ),
-                          ),
                         ],
                       ),
                       const SizedBox(height: 28),

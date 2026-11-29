@@ -19,7 +19,6 @@ class PlaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<PlaceFavoriteCubit, PlaceFavoriteState>(
       builder: (context, favoriteState) {
-        final isFavorite = favoriteState.isFavorite;
         return GestureDetector(
           onTap: onTap,
           child: Container(
@@ -34,25 +33,6 @@ class PlaceCard extends StatelessWidget {
             ),
             child: Stack(
               children: [
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: GestureDetector(
-                    onTap: () => context.read<PlaceFavoriteCubit>().toggle(),
-                    child: Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(
-                        color: Colors.white70,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
-                        size: 16,
-                        color: isFavorite ? Colors.red : Colors.black54,
-                      ),
-                    ),
-                  ),
-                ),
                 Positioned(
                   left: 12,
                   right: 12,
