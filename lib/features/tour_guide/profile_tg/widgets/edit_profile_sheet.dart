@@ -3,13 +3,17 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl_phone_field/countries.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:triply/core/theme/app_colors.dart';
 import 'package:triply/core/theme/app_theme_colors.dart';
 import 'package:triply/core/theme/app_theme_dark.dart';
 import 'package:triply/core/constants/egypt_cities.dart';
+import 'package:triply/core/utils/phone_validation.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/widgets/profile_avatar.dart';
 import '../../../common/auth/cubit/auth_cubit.dart';
@@ -46,6 +50,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   late final TextEditingController _aboutController;
   late final TextEditingController _phoneController;
   late final TextEditingController _priceController;
+  final _phoneFormKey = GlobalKey<FormState>();
+  late Country _selectedCountry;
   String? _selectedLocation;
   File? _pickedImage;
   bool _loading = false;
@@ -55,7 +61,10 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     super.initState();
     _nameController = TextEditingController(text: widget.name);
     _aboutController = TextEditingController(text: widget.about);
-    _phoneController = TextEditingController(text: widget.phone);
+    _phoneController = TextEditingController(
+      text: nationalNumberForField(widget.phone),
+    );
+    _selectedCountry = countryForPhone(widget.phone);
     _selectedLocation =
         EgyptCities.profileEgyptLocations.contains(widget.location)
         ? widget.location
@@ -107,6 +116,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   }
 
   Future<void> _save() async {
+    if (!(_phoneFormKey.currentState?.validate() ?? false)) return;
     final newName = _nameController.text.trim();
     if (newName.isEmpty) {
       ScaffoldMessenger.of(
@@ -149,7 +159,10 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         name: newName,
         about: _aboutController.text.trim(),
         location: _selectedLocation ?? '',
-        phone: _phoneController.text.trim(),
+        phone: normalizePhone(
+          country: _selectedCountry,
+          nationalNumber: _phoneController.text,
+        ),
         photoUrl: newPhotoUrl,
         pricePerHour: double.tryParse(_priceController.text.trim()) ?? 0,
       );
@@ -296,12 +309,72 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               onChanged: (value) => setState(() => _selectedLocation = value),
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: _phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(
-                labelText: 'Phone number',
-                border: OutlineInputBorder(),
+            Form(
+              key: _phoneFormKey,
+              child: IntlPhoneField(
+                controller: _phoneController,
+                initialCountryCode: _selectedCountry.code,
+                countries: phoneCountries,
+                keyboardType: TextInputType.phone,
+                showCountryFlag: true,
+                showDropdownIcon: true,
+                disableLengthCheck: true,
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+                inputFormatters: [
+                  FilteringTextInputFormatter.digitsOnly,
+                  LengthLimitingTextInputFormatter(
+                    phoneMaxLength(_selectedCountry),
+                  ),
+                ],
+                dropdownTextStyle: TextStyle(
+                  color: AppThemeColors.resolve(
+                    context,
+                    light: const Color(0xFF263C42),
+                    dark: AppThemeDark.textPrimary,
+                  ),
+                ),
+                decoration: InputDecoration(
+                  labelText: 'Phone number',
+                  hintText: phoneHintFor(_selectedCountry),
+                  hintStyle: TextStyle(
+                    color: AppThemeColors.resolve(
+                      context,
+                      light: const Color(0xFF83969A),
+                      dark: AppThemeDark.homeGuideSecondary,
+                    ),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(11),
+                    borderSide: BorderSide(
+                      color: AppThemeColors.resolve(
+                        context,
+                        light: const Color(0xFF9AAEB1),
+                        dark: AppThemeDark.borderSubtle,
+                      ),
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(11),
+                    borderSide: BorderSide(
+                      color: AppThemeColors.resolve(
+                        context,
+                        light: const Color(0xFF0D5865),
+                        dark: AppThemeDark.homeSeeAll,
+                      ),
+                      width: 1.5,
+                    ),
+                  ),
+                ),
+                onCountryChanged: (country) =>
+                    setState(() => _selectedCountry = country),
+                validator: (phone) => validatePhone(
+                  phone ??
+                      phoneNumberFor(_selectedCountry, _phoneController.text),
+                  _selectedCountry,
+                ),
               ),
             ),
             const SizedBox(height: 12),

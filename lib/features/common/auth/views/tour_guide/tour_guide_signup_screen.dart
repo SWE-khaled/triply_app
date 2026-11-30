@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl_phone_field/countries.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:triply/features/common/auth/cubit/auth_cubit.dart';
 import 'package:triply/features/common/auth/model/auth_role.dart';
 import 'package:triply/core/theme/app_colors.dart';
+import 'package:triply/core/utils/phone_validation.dart';
 
 import '../../../../../core/routing/app_routes.dart';
 import '../../../../../core/services/app_prefs.dart';
@@ -24,6 +27,7 @@ class _TourGuideSignupScreenState extends State<TourGuideSignupScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
+  Country _selectedCountry = defaultPhoneCountry();
 
   late final List<TextEditingController> _controllers;
 
@@ -71,7 +75,10 @@ class _TourGuideSignupScreenState extends State<TourGuideSignupScreen> {
         fullName: _nameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
-        phone: '+20${_phoneController.text.trim()}',
+        phone: normalizePhone(
+          country: _selectedCountry,
+          nationalNumber: _phoneController.text,
+        ),
         licenseNumber: '',
         languages: const ['Arabic', 'English'], // default; can extend later
       );
@@ -265,38 +272,61 @@ class _TourGuideSignupScreenState extends State<TourGuideSignupScreen> {
                         const SizedBox(height: 22),
                         _label('Phone number'),
                         const SizedBox(height: 10),
-                        AuthTextField(
+                        IntlPhoneField(
                           controller: _phoneController,
-                          hintText: '1012345678',
-                          icon: Icons.phone_outlined,
+                          initialCountryCode: _selectedCountry.code,
+                          countries: phoneCountries,
                           keyboardType: TextInputType.phone,
+                          showCountryFlag: true,
+                          showDropdownIcon: true,
+                          disableLengthCheck: true,
+                          autovalidateMode: AutovalidateMode.onUserInteraction,
+                          style: const TextStyle(fontSize: 15),
                           inputFormatters: [
                             FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(10),
+                            LengthLimitingTextInputFormatter(
+                              phoneMaxLength(_selectedCountry),
+                            ),
                           ],
-                          prefix: const Padding(
-                            padding: EdgeInsets.only(right: 2),
-                            child: Text(
-                              '🇪🇬 +20',
-                              style: TextStyle(
-                                color: AppColors.textDark,
-                                fontSize: 15,
+                          decoration: InputDecoration(
+                            hintText: phoneHintFor(_selectedCountry),
+                            hintStyle: TextStyle(color: AppColors.textGrey),
+                            filled: true,
+                            fillColor: AppColors.fieldBackground,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 18,
+                              horizontal: 16,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: BorderSide(
+                                color: AppColors.fieldBorder,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: BorderSide(
+                                color: AppColors.fieldBorder,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: BorderSide(
+                                color: AppColors.signInDark,
+                                width: 1.5,
                               ),
                             ),
                           ),
-                          validator: (v) {
-                            final digits = (v ?? '').replaceAll(
-                              RegExp(r'\D'),
-                              '',
-                            );
-                            if (digits.isEmpty) {
-                              return 'Enter your phone number';
-                            }
-                            if (!RegExp(r'^1[0125]\d{8}$').hasMatch(digits)) {
-                              return 'Enter a valid Egyptian mobile number';
-                            }
-                            return null;
-                          },
+                          onCountryChanged: (country) =>
+                              setState(() => _selectedCountry = country),
+                          validator: (phone) => validatePhone(
+                            phone ??
+                                phoneNumberFor(
+                                  _selectedCountry,
+                                  _phoneController.text,
+                                ),
+                            _selectedCountry,
+                          ),
                         ),
                         const SizedBox(height: 22),
                         _label('Email address'),
