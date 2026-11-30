@@ -1,8 +1,14 @@
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl_phone_field/countries.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
 import '../../../../core/constants/egypt_cities.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
+import '../../../../core/utils/phone_validation.dart';
 import 'guide_form_field.dart';
 
 /// Static form sections. Controllers stay in the screen State;
@@ -13,6 +19,8 @@ class BasicsSection extends StatelessWidget {
   final TextEditingController locationCtrl;
   final TextEditingController labelCtrl;
   final TextEditingController phoneCtrl;
+  final Country selectedCountry;
+  final ValueChanged<Country> onPhoneCountryChanged;
 
   const BasicsSection({
     super.key,
@@ -21,6 +29,8 @@ class BasicsSection extends StatelessWidget {
     required this.locationCtrl,
     required this.labelCtrl,
     required this.phoneCtrl,
+    required this.selectedCountry,
+    required this.onPhoneCountryChanged,
   });
 
   @override
@@ -143,10 +153,66 @@ class BasicsSection extends StatelessWidget {
         const SizedBox(height: 12),
         const GuideFormLabel(text: 'Enter Your Number'),
         const SizedBox(height: 6),
-        GuideFormField(
-          controller: phoneCtrl,
-          hint: 'e.g. +20 101 234 5678',
-          keyboardType: TextInputType.phone,
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          decoration: BoxDecoration(
+            color: AppThemeColors.resolve(
+              context,
+              light: const Color(0xFFFBF6EC),
+              dark: AppThemeDark.surfaceElevated,
+            ),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: IntlPhoneField(
+            controller: phoneCtrl,
+            initialCountryCode: selectedCountry.code,
+            countries: phoneCountries,
+            keyboardType: TextInputType.phone,
+            showCountryFlag: true,
+            showDropdownIcon: true,
+            disableLengthCheck: true,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
+            style: GoogleFonts.poppins(
+              fontSize: 13,
+              color: AppThemeColors.resolve(
+                context,
+                light: AppColors.textDark,
+                dark: AppThemeDark.textPrimary,
+              ),
+            ),
+            dropdownTextStyle: GoogleFonts.poppins(
+              fontSize: 13,
+              color: AppThemeColors.resolve(
+                context,
+                light: AppColors.textDark,
+                dark: AppThemeDark.textPrimary,
+              ),
+            ),
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(phoneMaxLength(selectedCountry)),
+            ],
+            decoration: InputDecoration(
+              hintText: phoneHintFor(selectedCountry),
+              hintStyle: GoogleFonts.poppins(
+                fontSize: 12,
+                color: AppThemeColors.resolve(
+                  context,
+                  light: AppColors.hint,
+                  dark: AppThemeDark.textDisabled,
+                ),
+              ),
+              border: InputBorder.none,
+            ),
+            onCountryChanged: onPhoneCountryChanged,
+            validator: (phone) {
+              if (phoneCtrl.text.trim().isEmpty) return null;
+              return validatePhone(
+                phone ?? phoneNumberFor(selectedCountry, phoneCtrl.text),
+                selectedCountry,
+              );
+            },
+          ),
         ),
       ],
     );

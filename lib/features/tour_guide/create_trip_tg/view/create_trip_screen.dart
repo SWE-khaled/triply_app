@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl_phone_field/countries.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/circle_back_button.dart';
+import '../../../../core/utils/phone_validation.dart';
 import '../../my_trips_tg/model/guide_trip.dart';
 import '../../trip_details_tg/model/guide_trip_details.dart';
 import '../cubit/create_trip_cubit.dart';
@@ -92,6 +94,8 @@ class _CreateTripViewState extends State<_CreateTripView> {
   final _notesCtrl = TextEditingController();
   final _languagesCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
+  final _phoneFormKey = GlobalKey<FormState>();
+  Country _selectedPhoneCountry = defaultPhoneCountry();
 
   @override
   void initState() {
@@ -116,7 +120,8 @@ class _CreateTripViewState extends State<_CreateTripView> {
       // Experience Label is stored on the details, not the trip.
       _labelCtrl.text = details.tag.trim();
     }
-    _phoneCtrl.text = trip?.phone ?? '';
+    _selectedPhoneCountry = countryForPhone(trip?.phone);
+    _phoneCtrl.text = nationalNumberForField(trip?.phone);
     // The live capacity so the guide sees (and can change) the
     // maximum travelers they saved — not an empty field.
     final capacity = trip?.capacity ?? 0;
@@ -182,7 +187,12 @@ class _CreateTripViewState extends State<_CreateTripView> {
       included: _includedCtrl.text.trim(),
       notes: _notesCtrl.text.trim(),
       languages: _languagesCtrl.text.trim(),
-      phone: _phoneCtrl.text.trim(),
+      phone: _phoneCtrl.text.trim().isEmpty
+          ? ''
+          : normalizePhone(
+              country: _selectedPhoneCountry,
+              nationalNumber: _phoneCtrl.text,
+            ),
     );
   }
 
@@ -243,6 +253,7 @@ class _CreateTripViewState extends State<_CreateTripView> {
   }
 
   Future<void> _submit(BuildContext context, bool isEditing) async {
+    if (!(_phoneFormKey.currentState?.validate() ?? false)) return;
     final cubit = context.read<CreateTripCubit>();
     final form = _formData();
     if (isEditing) {
@@ -391,12 +402,18 @@ class _CreateTripViewState extends State<_CreateTripView> {
                 },
               ),
               const SizedBox(height: 14),
-              BasicsSection(
-                nameCtrl: _nameCtrl,
-                aboutCtrl: _aboutCtrl,
-                locationCtrl: _locationCtrl,
-                labelCtrl: _labelCtrl,
-                phoneCtrl: _phoneCtrl,
+              Form(
+                key: _phoneFormKey,
+                child: BasicsSection(
+                  nameCtrl: _nameCtrl,
+                  aboutCtrl: _aboutCtrl,
+                  locationCtrl: _locationCtrl,
+                  labelCtrl: _labelCtrl,
+                  phoneCtrl: _phoneCtrl,
+                  selectedCountry: _selectedPhoneCountry,
+                  onPhoneCountryChanged: (country) =>
+                      setState(() => _selectedPhoneCountry = country),
+                ),
               ),
               const SizedBox(height: 12),
               ScheduleSection(
