@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:triply/core/routing/app_routes.dart';
 import 'package:triply/features/tourist/guides/cubit/guide_profile_cubit.dart';
@@ -117,7 +118,7 @@ class _GuideProfileScreenState extends State<GuideProfileScreen> {
           Row(
             children: [
               ClipOval(
-                child: Image.network(
+                child: AppCachedImage(
                   guide.avatarUrl,
                   width: 66,
                   height: 66,

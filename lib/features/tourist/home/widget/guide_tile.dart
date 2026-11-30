@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import '../model/guide.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -49,7 +50,7 @@ class GuideTile extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12),
-              child: Image.network(
+              child: AppCachedImage(
                 guide.avatarUrl,
                 width: 56,
                 height: 56,
@@ -146,7 +147,6 @@ class GuideTile extends StatelessWidget {
                           ),
                         ),
                       ),
-                      
                     ],
                   ),
                 ],

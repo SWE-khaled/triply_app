@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/place_favorite_cubit.dart';
 import '../cubit/place_favorite_state.dart';
@@ -9,11 +10,7 @@ class PlaceCard extends StatelessWidget {
   final Place place;
   final VoidCallback? onTap;
 
-  const PlaceCard({
-    super.key,
-    required this.place,
-    this.onTap,
-  });
+  const PlaceCard({super.key, required this.place, this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +24,7 @@ class PlaceCard extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               image: DecorationImage(
-                image: NetworkImage(place.imageUrl),
+                image: cachedImageProvider(place.imageUrl),
                 fit: BoxFit.cover,
               ),
             ),

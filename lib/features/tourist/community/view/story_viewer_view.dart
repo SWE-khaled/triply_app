@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../cubit/story_actions_cubit.dart';
@@ -69,10 +70,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
       _progressController.forward();
     }
 
-    _expiryTimer = Timer.periodic(
-      _expiryCheckInterval,
-      (_) => _pruneExpired(),
-    );
+    _expiryTimer = Timer.periodic(_expiryCheckInterval, (_) => _pruneExpired());
   }
 
   @override
@@ -325,7 +323,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                                 fit: BoxFit.contain,
                                 errorBuilder: _imageError,
                               )
-                            : Image.network(
+                            : AppCachedImage(
                                 item.imageUrl,
                                 fit: BoxFit.contain,
                                 errorBuilder: _imageError,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/network/cached_image.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_theme_colors.dart';
@@ -55,7 +56,7 @@ class ChatAvatar extends StatelessWidget {
                 ),
               ),
             )
-          : Image.network(
+          : AppCachedImage(
               trimmed,
               width: size,
               height: size,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
@@ -42,7 +43,7 @@ class GuideCard extends StatelessWidget {
             Stack(
               children: [
                 ClipOval(
-                  child: Image.network(
+                  child: AppCachedImage(
                     details.guideAvatarUrl,
                     width: 44,
                     height: 44,

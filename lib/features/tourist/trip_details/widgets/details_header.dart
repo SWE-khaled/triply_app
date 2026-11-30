@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
@@ -21,7 +22,7 @@ class DetailsHeader extends StatelessWidget {
         SizedBox(
           height: 300,
           width: double.infinity,
-          child: Image.network(
+          child: AppCachedImage(
             imageUrl,
             fit: BoxFit.cover,
             errorBuilder: (_, _, _) => Container(

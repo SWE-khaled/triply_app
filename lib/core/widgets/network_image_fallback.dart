@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:triply/core/theme/app_colors.dart';
+import 'package:triply/core/network/cached_image.dart';
 
 /// Network image with grey + icon fallback. Replaces every
 /// `Image.network/errorBuilder` block (map preview, place-detail hero,
@@ -37,7 +38,7 @@ class NetworkImageFallback extends StatelessWidget {
         child: Icon(fallbackIcon, color: fallbackIconColor),
       );
     }
-    return Image.network(
+    return AppCachedImage(
       url,
       width: width,
       height: height,

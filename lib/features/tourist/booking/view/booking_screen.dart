@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:triply/features/tourist/checkout/view/payment_view.dart';
 import 'package:triply/core/routing/app_routes.dart';
@@ -485,7 +486,7 @@ class _BookingScreenState extends State<BookingScreen> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.network(
+              child: AppCachedImage(
                 guide.avatarUrl,
                 width: 48,
                 height: 48,
@@ -661,7 +662,7 @@ class _BookingScreenState extends State<BookingScreen> {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: Image.network(
+                      child: AppCachedImage(
                         guide.avatarUrl,
                         width: 44,
                         height: 44,

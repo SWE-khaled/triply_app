@@ -2,10 +2,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../network/cached_image.dart';
 import '../theme/app_colors.dart';
 
 /// Renders gallery-picked local files with [Image.file] and remote
-/// URLs with [Image.network], keeping the existing fallback look.
+/// URLs with a disk-cached image, keeping the existing fallback look.
 class TripImage extends StatelessWidget {
   final String imageUrl;
   final double? width;
@@ -34,7 +35,7 @@ class TripImage extends StatelessWidget {
       ),
     );
     if (imageUrl.startsWith('http')) {
-      return Image.network(
+      return AppCachedImage(
         imageUrl,
         width: width,
         height: height,

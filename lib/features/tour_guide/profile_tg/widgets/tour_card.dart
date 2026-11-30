@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:triply/features/tourist/guides/model/trip.dart';
 
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
@@ -35,7 +36,7 @@ class TourCard extends StatelessWidget {
                 topLeft: Radius.circular(16),
                 bottomLeft: Radius.circular(16),
               ),
-              child: Image.network(
+              child: AppCachedImage(
                 trip.imageUrl,
                 width: 75,
                 height: 82,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:triply/core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
@@ -52,7 +53,9 @@ class MyStoryBubble extends StatelessWidget {
                     light: AppColors.chipGrey,
                     dark: AppThemeDark.surfaceElevated,
                   ),
-                  backgroundImage: hasPhoto ? NetworkImage(photoUrl) : null,
+                  backgroundImage: hasPhoto
+                      ? cachedImageProvider(photoUrl)
+                      : null,
                   onBackgroundImageError: hasPhoto ? (_, _) {} : null,
                   child: hasPhoto
                       ? null

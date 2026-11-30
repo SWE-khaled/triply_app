@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_asset.dart';
@@ -120,7 +121,7 @@ class _BookingConfirmedScreenState extends State<BookingConfirmedScreen> {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(12),
-                          child: Image.network(
+                          child: AppCachedImage(
                             details.imageUrl,
                             width: 56,
                             height: 56,

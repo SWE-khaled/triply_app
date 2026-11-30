@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/data/repositories/admin_guides_repository.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/d_circle_back_button.dart';
@@ -597,7 +598,7 @@ class _GuideDetailsDialog extends StatelessWidget {
             child: isImage
                 ? InkWell(
                     onTap: () => _handleView(context, url),
-                    child: Image.network(
+                    child: AppCachedImage(
                       url,
                       fit: BoxFit.contain,
                       loadingBuilder: (context, child, progress) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
@@ -34,7 +35,7 @@ class TravelerCard extends StatelessWidget {
           Row(
             children: [
               ClipOval(
-                child: Image.network(
+                child: AppCachedImage(
                   traveler.avatarUrl,
                   width: 44,
                   height: 44,

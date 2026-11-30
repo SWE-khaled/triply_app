@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/helper/price_format.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/routing/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
@@ -390,7 +391,7 @@ class GuideTripDetailsScreen extends StatelessWidget {
                                     child: Row(
                                       children: [
                                         ClipOval(
-                                          child: Image.network(
+                                          child: AppCachedImage(
                                             details.guideAvatarUrl,
                                             width: 44,
                                             height: 44,

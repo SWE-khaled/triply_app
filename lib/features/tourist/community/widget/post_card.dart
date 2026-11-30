@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:triply/core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
@@ -75,7 +76,9 @@ class PostCard extends StatelessWidget {
                       light: AppColors.chipGrey,
                       dark: AppThemeDark.surfaceElevated,
                     ),
-                    backgroundImage: hasAvatar ? NetworkImage(avatarUrl) : null,
+                    backgroundImage: hasAvatar
+                        ? cachedImageProvider(avatarUrl)
+                        : null,
                     onBackgroundImageError: hasAvatar ? (_, _) {} : null,
                     child: hasAvatar
                         ? null

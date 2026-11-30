@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../constants/app_asset.dart';
+import '../network/cached_image.dart';
 
 /// The avatar of a person.
 ///
@@ -39,7 +40,7 @@ class ProfileAvatar extends StatelessWidget {
 
     if (url.isEmpty) return _default(w, h);
 
-    return Image.network(
+    return AppCachedImage(
       url,
       width: w,
       height: h,

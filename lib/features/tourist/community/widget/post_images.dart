@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 
 import 'package:triply/core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
@@ -33,7 +34,7 @@ Widget postImage(String path, bool isLocal, double height) {
       ),
     );
   }
-  return Image.network(
+  return AppCachedImage(
     path,
     width: double.infinity,
     height: height,

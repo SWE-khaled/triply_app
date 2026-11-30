@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_asset.dart';
@@ -54,7 +55,7 @@ class TripCard extends StatelessWidget {
               SizedBox(
                 width: 105,
                 height: 148,
-                child: Image.network(
+                child: AppCachedImage(
                   trip.imageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(

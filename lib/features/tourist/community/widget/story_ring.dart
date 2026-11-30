@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 
 import 'package:triply/core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
@@ -85,6 +86,6 @@ class StoryRing extends StatelessWidget {
         uri.host.isEmpty) {
       return null;
     }
-    return NetworkImage(url);
+    return cachedImageProvider(url);
   }
 }

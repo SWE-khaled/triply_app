@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/constants/app_asset.dart';
@@ -43,7 +44,7 @@ class BookingSummaryCard extends StatelessWidget {
               SizedBox(
                 height: 190,
                 width: double.infinity,
-                child: Image.network(
+                child: AppCachedImage(
                   details.imageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(

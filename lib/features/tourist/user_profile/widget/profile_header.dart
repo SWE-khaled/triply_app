@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/theme/app_colors.dart';
 
 class ProfileHeader extends StatelessWidget {
@@ -65,7 +66,7 @@ class ProfileHeader extends StatelessWidget {
               border: Border.all(color: Colors.white, width: 3),
               image: photoUrl != null && photoUrl!.isNotEmpty
                   ? DecorationImage(
-                      image: NetworkImage(photoUrl!),
+                      image: cachedImageProvider(photoUrl!),
                       fit: BoxFit.cover,
                     )
                   : null,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:triply/core/theme/app_theme_colors.dart';
 import 'package:triply/core/theme/app_theme_dark.dart';
 import 'package:triply/core/widgets/guide_shared_widgets.dart';
@@ -43,7 +44,7 @@ class GuideCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(15),
-              child: Image.network(
+              child: AppCachedImage(
                 guide.avatarUrl,
                 width: 56,
                 height: 56,

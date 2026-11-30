@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:triply/features/tourist/community/model/community_post.dart';
 
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../d_home/view/d_home_view.dart';
@@ -97,7 +98,7 @@ class _UserPostsBody extends StatelessWidget {
     if (url.startsWith('http://') ||
         url.startsWith('https://') ||
         url.startsWith('blob:')) {
-      return Image.network(
+      return AppCachedImage(
         url,
         height: height,
         width: double.infinity,

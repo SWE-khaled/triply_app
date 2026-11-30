@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:triply/features/tourist/community/model/community_story.dart';
@@ -39,7 +40,11 @@ void main() {
     );
 
     final avatar = tester.widget<CircleAvatar>(find.byType(CircleAvatar));
-    expect(avatar.foregroundImage, isA<NetworkImage>());
+    expect(avatar.foregroundImage, isA<CachedNetworkImageProvider>());
+    expect(
+      (avatar.foregroundImage! as CachedNetworkImageProvider).url,
+      'https://example.test/amina.jpg',
+    );
     expect(find.text('Amina Hassan'), findsOneWidget);
   });
 }

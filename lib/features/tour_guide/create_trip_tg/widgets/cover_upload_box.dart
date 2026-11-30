@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
@@ -157,7 +158,7 @@ class CoverUploadBox extends StatelessWidget {
       ),
     );
     if (image.startsWith('http')) {
-      return Image.network(
+      return AppCachedImage(
         image,
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => placeholder,

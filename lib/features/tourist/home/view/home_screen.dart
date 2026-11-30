@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:triply/features/tourist/community/view/community_view.dart';
 import 'package:triply/features/tourist/guides/view/guides_list_screen.dart';
@@ -309,9 +310,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onSeeAllTap: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: ((context) => GuidesListScreen()),
-                ),
+                MaterialPageRoute(builder: ((context) => GuidesListScreen())),
               );
             },
           ),
@@ -564,7 +563,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                   child: CircleAvatar(
-                    backgroundImage: hasPhoto ? NetworkImage(photoUrl) : null,
+                    backgroundImage: hasPhoto
+                        ? cachedImageProvider(photoUrl)
+                        : null,
                     child: hasPhoto
                         ? null
                         : Text(name.isNotEmpty ? name[0].toUpperCase() : '?'),

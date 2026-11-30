@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/cached_image.dart';
 import '../model/trip.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
@@ -18,7 +19,7 @@ class TripCard extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16),
           image: DecorationImage(
-            image: NetworkImage(trip.imageUrl),
+            image: cachedImageProvider(trip.imageUrl),
             fit: BoxFit.cover,
           ),
         ),

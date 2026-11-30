@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/helper/price_format.dart';
+import '../../../../core/network/cached_image.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
@@ -48,7 +49,7 @@ class RejectedGuideTripCard extends StatelessWidget {
               SizedBox(
                 height: 150,
                 width: double.infinity,
-                child: Image.network(
+                child: AppCachedImage(
                   trip.imageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) => Container(
