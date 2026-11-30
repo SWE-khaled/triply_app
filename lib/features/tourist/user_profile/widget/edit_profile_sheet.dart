@@ -6,7 +6,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl_phone_field/countries.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
-import 'package:intl_phone_field/phone_number.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
@@ -56,7 +55,6 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   );
   final _phoneFormKey = GlobalKey<FormState>();
   late Country _selectedCountry = countryForPhone(widget.phone);
-  PhoneNumber? _phone;
   XFile? _pickedImage;
   bool _removePhoto = false;
 
@@ -203,7 +201,6 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
       phone: normalizePhone(
         country: _selectedCountry,
         nationalNumber: _phoneController.text,
-        countryCode: _phone?.countryCode,
       ),
       image: _pickedImage,
       removePhoto: _removePhoto,
@@ -399,6 +396,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                           child: IntlPhoneField(
                             controller: _phoneController,
                             initialCountryCode: _selectedCountry.code,
+                            countries: phoneCountries,
                             keyboardType: TextInputType.phone,
                             showCountryFlag: true,
                             showDropdownIcon: true,
@@ -419,7 +417,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                               ),
                             ),
                             decoration: InputDecoration(
-                              hintText: '01XXXXXXXXX',
+                              hintText: phoneHintFor(_selectedCountry),
                               hintStyle: TextStyle(
                                 color: _profileColor(
                                   context,
@@ -461,16 +459,8 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                                 ),
                               ),
                             ),
-                            onChanged: (phone) => _phone = phone,
-                            onCountryChanged: (country) {
-                              setState(() {
-                                _selectedCountry = country;
-                                _phone = phoneNumberFor(
-                                  country,
-                                  _phoneController.text,
-                                );
-                              });
-                            },
+                            onCountryChanged: (country) =>
+                                setState(() => _selectedCountry = country),
                             validator: (phone) => validatePhone(
                               phone ??
                                   phoneNumberFor(

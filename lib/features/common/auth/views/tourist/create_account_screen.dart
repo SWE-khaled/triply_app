@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl_phone_field/countries.dart';
 import 'package:intl_phone_field/intl_phone_field.dart';
-import 'package:intl_phone_field/phone_number.dart';
 import 'package:triply/features/common/auth/views/tourist/sign_in_screen.dart';
 import 'package:triply/core/theme/app_colors.dart';
 import 'package:triply/core/utils/phone_validation.dart';
@@ -32,7 +31,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
 
   late final List<TextEditingController> _controllers;
   Country _selectedCountry = defaultPhoneCountry();
-  PhoneNumber? _phone;
 
   /// Keeps the button in its loading state until Home is pushed.
   bool _isSubmitting = false;
@@ -81,7 +79,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         phone: normalizePhone(
           country: _selectedCountry,
           nationalNumber: _phoneController.text,
-          countryCode: _phone?.countryCode,
         ),
       );
       if (!mounted) return;
@@ -281,6 +278,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     IntlPhoneField(
                       controller: _phoneController,
                       initialCountryCode: _selectedCountry.code,
+                      countries: phoneCountries,
                       keyboardType: TextInputType.phone,
                       showCountryFlag: true,
                       showDropdownIcon: true,
@@ -294,7 +292,7 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                         ),
                       ],
                       decoration: InputDecoration(
-                        hintText: '01XXXXXXXXX',
+                        hintText: phoneHintFor(_selectedCountry),
                         hintStyle: TextStyle(color: AppColors.textGrey),
                         filled: true,
                         fillColor: AppColors.fieldBackground,
@@ -318,16 +316,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                           ),
                         ),
                       ),
-                      onChanged: (phone) => _phone = phone,
-                      onCountryChanged: (country) {
-                        setState(() {
-                          _selectedCountry = country;
-                          _phone = phoneNumberFor(
-                            country,
-                            _phoneController.text,
-                          );
-                        });
-                      },
+                      onCountryChanged: (country) =>
+                          setState(() => _selectedCountry = country),
                       validator: (phone) => validatePhone(
                         phone ??
                             phoneNumberFor(
