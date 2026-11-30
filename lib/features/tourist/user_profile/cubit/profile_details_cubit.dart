@@ -69,6 +69,9 @@ class ProfileDetailsCubit extends Cubit<ProfileDetailsState>
               ? (data?['country'] as String).trim()
               : '',
           bio: data?['bio'] is String ? (data?['bio'] as String).trim() : '',
+          phone: data?['phone'] is String
+              ? (data?['phone'] as String).trim()
+              : '',
         ),
       );
     } catch (error) {
@@ -82,6 +85,7 @@ class ProfileDetailsCubit extends Cubit<ProfileDetailsState>
           city: state.city,
           country: state.country,
           bio: state.bio,
+          phone: state.phone,
           hasLoaded: state.hasLoaded,
         ),
       );

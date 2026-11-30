@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl_phone_field/countries.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
+import 'package:intl_phone_field/phone_number.dart';
 import 'package:triply/features/common/auth/views/tourist/sign_in_screen.dart';
 import 'package:triply/core/theme/app_colors.dart';
+import 'package:triply/core/utils/phone_validation.dart';
 import '../../../../../core/routing/app_routes.dart';
 import '../../../../../core/services/app_prefs.dart';
 import '../../cubit/auth_cubit.dart';
@@ -27,6 +31,8 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
   final _confirmPasswordController = TextEditingController();
 
   late final List<TextEditingController> _controllers;
+  Country _selectedCountry = defaultPhoneCountry();
+  PhoneNumber? _phone;
 
   /// Keeps the button in its loading state until Home is pushed.
   bool _isSubmitting = false;
@@ -60,33 +66,6 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
     super.dispose();
   }
 
-  /// Egyptian mobile validation: 10 digits starting with 10/11/12/15
-  /// (accepts 01..., +20..., 0020... forms too).
-  static String? validateEgyptianPhone(String? value) {
-    if (_egyptianLocalDigits(value) == null) {
-      return 'Enter a valid Egyptian mobile (e.g. 1012345678)';
-    }
-    return null;
-  }
-
-  /// Normalizes to international format: +20XXXXXXXXXX.
-  static String normalizeEgyptianPhone(String value) {
-    return '+20${_egyptianLocalDigits(value)!}';
-  }
-
-  static String? _egyptianLocalDigits(String? value) {
-    var digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
-    if (digits.startsWith('0020')) {
-      digits = digits.substring(4);
-    } else if (digits.startsWith('20') && digits.length == 12) {
-      digits = digits.substring(2);
-    } else if (digits.startsWith('0') && digits.length == 11) {
-      digits = digits.substring(1);
-    }
-    if (!RegExp(r'^1[0125]\d{8}$').hasMatch(digits)) return null;
-    return digits;
-  }
-
   Future<void> _handleCreateAccount(AuthCubit authCubit) async {
     if (_isSubmitting || authCubit.isLoading) return;
     if (!_formKey.currentState!.validate()) return;
@@ -99,7 +78,11 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
         fullName: _nameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
-        phone: normalizeEgyptianPhone(_phoneController.text),
+        phone: normalizePhone(
+          country: _selectedCountry,
+          nationalNumber: _phoneController.text,
+          countryCode: _phone?.countryCode,
+        ),
       );
       if (!mounted) return;
 
@@ -295,26 +278,64 @@ class _CreateAccountScreenState extends State<CreateAccountScreen> {
                     const SizedBox(height: 22),
                     _label('Phone Number'),
                     const SizedBox(height: 10),
-                    AuthTextField(
+                    IntlPhoneField(
                       controller: _phoneController,
-                      hintText: '1012345678',
-                      icon: Icons.phone_outlined,
+                      initialCountryCode: _selectedCountry.code,
                       keyboardType: TextInputType.phone,
+                      showCountryFlag: true,
+                      showDropdownIcon: true,
+                      disableLengthCheck: true,
+                      autovalidateMode: AutovalidateMode.onUserInteraction,
+                      style: const TextStyle(fontSize: 15),
                       inputFormatters: [
                         FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(10),
+                        LengthLimitingTextInputFormatter(
+                          phoneMaxLength(_selectedCountry),
+                        ),
                       ],
-                      prefix: const Padding(
-                        padding: EdgeInsets.only(right: 2),
-                        child: Text(
-                          '🇪🇬 +20',
-                          style: TextStyle(
-                            color: AppColors.textDark,
-                            fontSize: 15,
+                      decoration: InputDecoration(
+                        hintText: '01XXXXXXXXX',
+                        hintStyle: TextStyle(color: AppColors.textGrey),
+                        filled: true,
+                        fillColor: AppColors.fieldBackground,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 18,
+                          horizontal: 16,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: AppColors.fieldBorder),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: AppColors.fieldBorder),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(
+                            color: AppColors.signInDark,
+                            width: 1.5,
                           ),
                         ),
                       ),
-                      validator: validateEgyptianPhone,
+                      onChanged: (phone) => _phone = phone,
+                      onCountryChanged: (country) {
+                        setState(() {
+                          _selectedCountry = country;
+                          _phone = phoneNumberFor(
+                            country,
+                            _phoneController.text,
+                          );
+                        });
+                      },
+                      validator: (phone) => validatePhone(
+                        phone ??
+                            phoneNumberFor(
+                              _selectedCountry,
+                              _phoneController.text,
+                            ),
+                        _selectedCountry,
+                      ),
                     ),
                     const SizedBox(height: 22),
                     _label('Password'),

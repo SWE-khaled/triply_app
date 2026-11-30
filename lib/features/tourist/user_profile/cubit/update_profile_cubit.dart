@@ -33,6 +33,7 @@ class UpdateProfileCubit extends Cubit<UpdateProfileState>
     required String city,
     required String country,
     required String bio,
+    required String phone,
     required XFile? image,
     required bool removePhoto,
   }) async {
@@ -61,6 +62,7 @@ class UpdateProfileCubit extends Cubit<UpdateProfileState>
         city: city.trim(),
         country: country.trim(),
         bio: bio.trim(),
+        phone: phone.trim(),
         photo: photo,
         updatePhoto: image != null || removePhoto,
       );

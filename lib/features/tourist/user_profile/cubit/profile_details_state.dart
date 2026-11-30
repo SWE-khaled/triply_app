@@ -10,6 +10,7 @@ sealed class ProfileDetailsState {
     this.city = '',
     this.country = '',
     this.bio = '',
+    this.phone = '',
     required this.isLoading,
     required this.hasLoaded,
     this.errorMessage,
@@ -21,6 +22,7 @@ sealed class ProfileDetailsState {
   final String city;
   final String country;
   final String bio;
+  final String phone;
   final bool isLoading;
   final bool hasLoaded;
   final String? errorMessage;
@@ -50,6 +52,7 @@ final class ProfileDetailsReady extends ProfileDetailsState {
     required super.city,
     required super.country,
     required super.bio,
+    super.phone,
   }) : super(isLoading: false, hasLoaded: true);
 }
 
@@ -63,6 +66,7 @@ final class ProfileDetailsError extends ProfileDetailsState {
     required super.city,
     required super.country,
     required super.bio,
+    super.phone,
     required super.hasLoaded,
   }) : super(errorMessage: message, isLoading: false);
 }

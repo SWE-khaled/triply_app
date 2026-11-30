@@ -367,9 +367,9 @@ class _ProfileBodyState extends State<_ProfileBody> {
           city: state.city,
           country: state.country,
           bio: state.bio,
+          phone: state.phone,
         ),
-      ),
-    );
+      ));
     if (saved == true && mounted) {
       detailsCubit.load();
     }

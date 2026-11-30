@@ -75,7 +75,7 @@ void main() {
       AppThemeDark.homeGuideRating,
     );
     expect(
-      tester.widget<Text>(find.text('From EGP 500')).style?.color,
+      tester.widget<Text>(find.text('From EGP 500/hr')).style?.color,
       AppThemeDark.homeGuidePrice,
     );
     expect(

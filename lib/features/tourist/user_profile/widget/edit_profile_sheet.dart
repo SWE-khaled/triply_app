@@ -1,12 +1,17 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:intl_phone_field/countries.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
+import 'package:intl_phone_field/phone_number.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
+import '../../../../core/utils/phone_validation.dart';
 import '../../../../core/widgets/profile_avatar.dart';
 import '../cubit/update_profile_cubit.dart';
 import '../cubit/update_profile_state.dart';
@@ -17,6 +22,7 @@ class EditProfileSheet extends StatefulWidget {
   final String city;
   final String country;
   final String bio;
+  final String phone;
 
   const EditProfileSheet({
     super.key,
@@ -25,6 +31,7 @@ class EditProfileSheet extends StatefulWidget {
     this.city = '',
     this.country = '',
     this.bio = '',
+    this.phone = '',
   });
 
   @override
@@ -44,6 +51,12 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
   late final TextEditingController _bioController = TextEditingController(
     text: widget.bio,
   );
+  late final TextEditingController _phoneController = TextEditingController(
+    text: nationalNumberForField(widget.phone),
+  );
+  final _phoneFormKey = GlobalKey<FormState>();
+  late Country _selectedCountry = countryForPhone(widget.phone);
+  PhoneNumber? _phone;
   XFile? _pickedImage;
   bool _removePhoto = false;
 
@@ -56,6 +69,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     _cityController.dispose();
     _countryController.dispose();
     _bioController.dispose();
+    _phoneController.dispose();
     super.dispose();
   }
 
@@ -177,13 +191,20 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     }
   }
 
-  /// UI-only: validation, upload and Firestore writes belong to the cubit.
+  /// UI-only: upload and Firestore writes belong to the cubit. The phone
+  /// field validates here because it needs the selected country.
   Future<void> _save() async {
+    if (!(_phoneFormKey.currentState?.validate() ?? false)) return;
     await context.read<UpdateProfileCubit>().save(
       name: _nameController.text.trim(),
       city: _cityController.text.trim(),
       country: _countryController.text.trim(),
       bio: _bioController.text.trim(),
+      phone: normalizePhone(
+        country: _selectedCountry,
+        nationalNumber: _phoneController.text,
+        countryCode: _phone?.countryCode,
+      ),
       image: _pickedImage,
       removePhoto: _removePhoto,
     );
@@ -341,7 +362,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                     ),
                     const SizedBox(height: 7),
                     Text(
-                      'Keep your name and home location up to date.',
+                      'Keep your name, phone and home location up to date.',
                       style: TextStyle(
                         fontSize: 13,
                         color: _profileColor(
@@ -359,6 +380,107 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
                         Expanded(child: _field('City', _cityController)),
                         const SizedBox(width: 10),
                         Expanded(child: _field('Country', _countryController)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Phone number',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Form(
+                          key: _phoneFormKey,
+                          child: IntlPhoneField(
+                            controller: _phoneController,
+                            initialCountryCode: _selectedCountry.code,
+                            keyboardType: TextInputType.phone,
+                            showCountryFlag: true,
+                            showDropdownIcon: true,
+                            disableLengthCheck: true,
+                            autovalidateMode:
+                                AutovalidateMode.onUserInteraction,
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                              LengthLimitingTextInputFormatter(
+                                phoneMaxLength(_selectedCountry),
+                              ),
+                            ],
+                            dropdownTextStyle: TextStyle(
+                              color: _profileColor(
+                                context,
+                                const Color(0xFF263C42),
+                                AppThemeDark.textPrimary,
+                              ),
+                            ),
+                            decoration: InputDecoration(
+                              hintText: '01XXXXXXXXX',
+                              hintStyle: TextStyle(
+                                color: _profileColor(
+                                  context,
+                                  const Color(0xFF83969A),
+                                  AppThemeDark.homeGuideSecondary,
+                                ),
+                              ),
+                              isDense: true,
+                              contentPadding: const EdgeInsets.all(12),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(11),
+                                borderSide: BorderSide(
+                                  color: _profileColor(
+                                    context,
+                                    const Color(0xFF9AAEB1),
+                                    AppThemeDark.borderSubtle,
+                                  ),
+                                ),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(11),
+                                borderSide: BorderSide(
+                                  color: _profileColor(
+                                    context,
+                                    const Color(0xFF9AAEB1),
+                                    AppThemeDark.borderSubtle,
+                                  ),
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(11),
+                                borderSide: BorderSide(
+                                  color: _profileColor(
+                                    context,
+                                    const Color(0xFF0D5865),
+                                    AppThemeDark.homeSeeAll,
+                                  ),
+                                  width: 1.5,
+                                ),
+                              ),
+                            ),
+                            onChanged: (phone) => _phone = phone,
+                            onCountryChanged: (country) {
+                              setState(() {
+                                _selectedCountry = country;
+                                _phone = phoneNumberFor(
+                                  country,
+                                  _phoneController.text,
+                                );
+                              });
+                            },
+                            validator: (phone) => validatePhone(
+                              phone ??
+                                  phoneNumberFor(
+                                    _selectedCountry,
+                                    _phoneController.text,
+                                  ),
+                              _selectedCountry,
+                            ),
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),

@@ -19,6 +19,7 @@ class ProfileUpdateRepository {
     required String city,
     required String country,
     required String bio,
+    String? phone,
     required String photo,
     required bool updatePhoto,
   }) async {
@@ -29,6 +30,7 @@ class ProfileUpdateRepository {
       'city': city,
       'country': country,
       'bio': bio,
+      if (phone != null && phone.isNotEmpty) 'phone': phone,
     }, SetOptions(merge: true));
 
     final user = _auth.currentUser;

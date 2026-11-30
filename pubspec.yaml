@@ -41,6 +41,7 @@ dependencies:
   iconsax_flutter: ^1.0.0
   pdf: ^3.13.1
   dropdown_search: 6.0.2
+  intl_phone_field: ^3.2.0
 
   # Payments
   dio: ^5.11.1
@@ -50,6 +51,7 @@ dependencies:
   shimmer: ^4.0.0
   firebase_messaging: ^15.2.10
   flutter_local_notifications: ^23.0.2
+  flutter_intl_phone_field: ^1.0.0
 
 
 
