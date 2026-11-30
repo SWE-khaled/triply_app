@@ -206,3 +206,39 @@ String? validatePhone(PhoneNumber? phone, Country country) {
   }
   return null;
 }
+
+// ───────── Guide-only helpers ─────────
+// The tourist flow keeps the full country list; the guide flow is locked to
+// Egypt, so it uses these instead of the generic helpers above.
+
+/// Only Egypt is offered in any Tour Guide phone field.
+final List<Country> guidePhoneCountries = List<Country>.unmodifiable([
+  defaultPhoneCountry(),
+]);
+
+/// Guide phone fields never change country, even when an old saved number
+/// came from another country.
+Country guidePhoneCountry() => defaultPhoneCountry();
+
+/// Egyptian numbers are shown without `+20` and with the leading `0` restored.
+/// A legacy non-Egyptian number is dropped so the guide must enter an Egyptian
+/// number instead of silently keeping an invalid one.
+String guideNationalNumberForField(String? savedPhone) {
+  if (savedPhone == null || savedPhone.trim().isEmpty) return '';
+  final digits = savedPhone.trim().replaceAll(RegExp(r'\s'), '');
+  final withoutPlus = digits.startsWith('+') ? digits.substring(1) : digits;
+  final code = fullCodeFor(defaultPhoneCountry());
+  final national = withoutPlus.startsWith(code)
+      ? withoutPlus.substring(code.length)
+      : withoutPlus.startsWith('00$code')
+      ? withoutPlus.substring(4)
+      : '';
+  if (national.isEmpty) return '';
+  return national.startsWith('0') ? national : '0$national';
+}
+
+/// Persists the guide's Egyptian number as `+20...`.
+String normalizeGuidePhone(String nationalNumber) => normalizePhone(
+  country: defaultPhoneCountry(),
+  nationalNumber: nationalNumber,
+);

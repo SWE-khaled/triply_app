@@ -62,9 +62,9 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
     _nameController = TextEditingController(text: widget.name);
     _aboutController = TextEditingController(text: widget.about);
     _phoneController = TextEditingController(
-      text: nationalNumberForField(widget.phone),
+      text: guideNationalNumberForField(widget.phone),
     );
-    _selectedCountry = countryForPhone(widget.phone);
+    _selectedCountry = guidePhoneCountry();
     _selectedLocation =
         EgyptCities.profileEgyptLocations.contains(widget.location)
         ? widget.location
@@ -159,10 +159,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
         name: newName,
         about: _aboutController.text.trim(),
         location: _selectedLocation ?? '',
-        phone: normalizePhone(
-          country: _selectedCountry,
-          nationalNumber: _phoneController.text,
-        ),
+        phone: normalizeGuidePhone(_phoneController.text),
         photoUrl: newPhotoUrl,
         pricePerHour: double.tryParse(_priceController.text.trim()) ?? 0,
       );
@@ -314,7 +311,7 @@ class _EditProfileSheetState extends State<EditProfileSheet> {
               child: IntlPhoneField(
                 controller: _phoneController,
                 initialCountryCode: _selectedCountry.code,
-                countries: phoneCountries,
+                countries: guidePhoneCountries,
                 keyboardType: TextInputType.phone,
                 showCountryFlag: true,
                 showDropdownIcon: true,

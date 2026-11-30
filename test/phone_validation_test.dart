@@ -135,4 +135,29 @@ void main() {
     expect(phoneHintFor(country('DE')), '9–13 digits');
     expect(phoneHintFor(country('IT')), '9–11 digits');
   });
+
+  test('guide phone fields are Egypt only and mandatory', () {
+    expect(guidePhoneCountries, hasLength(1));
+    expect(guidePhoneCountries.single.code, 'EG');
+    expect(guidePhoneCountry().code, 'EG');
+
+    final egypt = guidePhoneCountry();
+    expect(
+      validatePhone(phoneNumberFor(egypt, ''), egypt),
+      'Enter your phone number',
+    );
+    expect(
+      validatePhone(phoneNumberFor(egypt, '0112345678'), egypt),
+      isNotNull,
+    );
+    expect(validatePhone(phoneNumberFor(egypt, '01123456789'), egypt), isNull);
+  });
+
+  test('guide display drops non-Egyptian saved numbers', () {
+    expect(guideNationalNumberForField('+201012345678'), '01012345678');
+    expect(guideNationalNumberForField('00201012345678'), '01012345678');
+    expect(guideNationalNumberForField('+4915112345678'), '');
+    expect(guideNationalNumberForField(null), '');
+    expect(normalizeGuidePhone('01012345678'), '+201012345678');
+  });
 }

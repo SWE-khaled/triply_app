@@ -166,7 +166,7 @@ class BasicsSection extends StatelessWidget {
           child: IntlPhoneField(
             controller: phoneCtrl,
             initialCountryCode: selectedCountry.code,
-            countries: phoneCountries,
+            countries: guidePhoneCountries,
             keyboardType: TextInputType.phone,
             showCountryFlag: true,
             showDropdownIcon: true,
@@ -205,13 +205,10 @@ class BasicsSection extends StatelessWidget {
               border: InputBorder.none,
             ),
             onCountryChanged: onPhoneCountryChanged,
-            validator: (phone) {
-              if (phoneCtrl.text.trim().isEmpty) return null;
-              return validatePhone(
-                phone ?? phoneNumberFor(selectedCountry, phoneCtrl.text),
-                selectedCountry,
-              );
-            },
+            validator: (phone) => validatePhone(
+              phone ?? phoneNumberFor(selectedCountry, phoneCtrl.text),
+              selectedCountry,
+            ),
           ),
         ),
       ],

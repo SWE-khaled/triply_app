@@ -27,7 +27,7 @@ class _TourGuideSignupScreenState extends State<TourGuideSignupScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
-  Country _selectedCountry = defaultPhoneCountry();
+  Country _selectedCountry = guidePhoneCountry();
 
   late final List<TextEditingController> _controllers;
 
@@ -75,10 +75,7 @@ class _TourGuideSignupScreenState extends State<TourGuideSignupScreen> {
         fullName: _nameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
-        phone: normalizePhone(
-          country: _selectedCountry,
-          nationalNumber: _phoneController.text,
-        ),
+        phone: normalizeGuidePhone(_phoneController.text),
         licenseNumber: '',
         languages: const ['Arabic', 'English'], // default; can extend later
       );
@@ -275,7 +272,7 @@ class _TourGuideSignupScreenState extends State<TourGuideSignupScreen> {
                         IntlPhoneField(
                           controller: _phoneController,
                           initialCountryCode: _selectedCountry.code,
-                          countries: phoneCountries,
+                          countries: guidePhoneCountries,
                           keyboardType: TextInputType.phone,
                           showCountryFlag: true,
                           showDropdownIcon: true,

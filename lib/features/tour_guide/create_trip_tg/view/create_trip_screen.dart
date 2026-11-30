@@ -95,7 +95,7 @@ class _CreateTripViewState extends State<_CreateTripView> {
   final _languagesCtrl = TextEditingController();
   final _phoneCtrl = TextEditingController();
   final _phoneFormKey = GlobalKey<FormState>();
-  Country _selectedPhoneCountry = defaultPhoneCountry();
+  Country _selectedPhoneCountry = guidePhoneCountry();
 
   @override
   void initState() {
@@ -120,8 +120,8 @@ class _CreateTripViewState extends State<_CreateTripView> {
       // Experience Label is stored on the details, not the trip.
       _labelCtrl.text = details.tag.trim();
     }
-    _selectedPhoneCountry = countryForPhone(trip?.phone);
-    _phoneCtrl.text = nationalNumberForField(trip?.phone);
+    _selectedPhoneCountry = guidePhoneCountry();
+    _phoneCtrl.text = guideNationalNumberForField(trip?.phone);
     // The live capacity so the guide sees (and can change) the
     // maximum travelers they saved — not an empty field.
     final capacity = trip?.capacity ?? 0;
@@ -189,10 +189,7 @@ class _CreateTripViewState extends State<_CreateTripView> {
       languages: _languagesCtrl.text.trim(),
       phone: _phoneCtrl.text.trim().isEmpty
           ? ''
-          : normalizePhone(
-              country: _selectedPhoneCountry,
-              nationalNumber: _phoneCtrl.text,
-            ),
+          : normalizeGuidePhone(_phoneCtrl.text),
     );
   }
 
