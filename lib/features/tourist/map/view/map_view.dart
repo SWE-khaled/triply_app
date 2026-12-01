@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart' as fmap;
+import 'package:flutter_map_vector_tiles/flutter_map_vector_tiles.dart'
+    as vector_tiles;
 import 'package:latlong2/latlong.dart' as latlng;
 import 'package:triply/features/tourist/home/view/home_screen.dart';
 import '../../../../core/theme/app_theme_colors.dart';
@@ -25,6 +27,7 @@ import '../../place_details/view/place_details_view.dart';
 const _egyptCenter = latlng.LatLng(26.8206, 30.8025);
 const _egyptZoom = 5.5;
 const _focusedZoom = 12.0;
+const _mapStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -37,11 +40,30 @@ class _MapScreenState extends State<MapScreen> {
   MapCubit get controller => context.read<MapCubit>();
   late final TextEditingController searchController;
   final fmap.MapController _mapController = fmap.MapController();
+  final List<Future<vector_tiles.Style>> _mapStyleRequests = [];
+  late Future<vector_tiles.Style> _mapStyleFuture;
 
   @override
   void initState() {
     super.initState();
     searchController = TextEditingController();
+    _mapStyleFuture = _loadMapStyle();
+  }
+
+  Future<vector_tiles.Style> _loadMapStyle() {
+    final request = vector_tiles.StyleReader(
+      uri: _mapStyleUrl,
+      language: 'en',
+      logger: const vector_tiles.Logger.console(),
+    ).read();
+    _mapStyleRequests.add(request);
+    return request;
+  }
+
+  void _retryMapStyle() {
+    setState(() {
+      _mapStyleFuture = _loadMapStyle();
+    });
   }
 
   @override
@@ -65,6 +87,7 @@ class _MapScreenState extends State<MapScreen> {
         point: latlng.LatLng(place.latitude, place.longitude),
         width: 40,
         height: 40,
+        rotate: true,
         child: MapPlaceMarker(
           onTap: () {
             controller.selectPlace(place);
@@ -100,6 +123,15 @@ class _MapScreenState extends State<MapScreen> {
   void _onFilterSelected(MapFilter filter) {
     controller.selectFilter(filter);
     _focusSelected();
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    for (final request in _mapStyleRequests) {
+      request.then((style) => style.dispose()).ignore();
+    }
+    super.dispose();
   }
 
   @override
@@ -178,22 +210,65 @@ class _MapScreenState extends State<MapScreen> {
         Expanded(
           child: Stack(
             children: [
-              fmap.FlutterMap(
-                mapController: _mapController,
-                options: fmap.MapOptions(
-                  initialCenter: selected != null
-                      ? latlng.LatLng(selected.latitude, selected.longitude)
-                      : _egyptCenter,
-                  initialZoom: selected != null ? _focusedZoom : _egyptZoom,
-                ),
-                children: [
-                  fmap.TileLayer(
-                    urlTemplate:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                    userAgentPackageName: 'com.example.triply_app',
-                  ),
-                  fmap.MarkerLayer(markers: _markersFor(state.visiblePlaces)),
-                ],
+              FutureBuilder<vector_tiles.Style>(
+                future: _mapStyleFuture,
+                builder: (context, snapshot) {
+                  final style = snapshot.data;
+                  if (style == null) {
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Card(
+                          margin: const EdgeInsets.all(16),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Text('Could not load the map style.'),
+                                const SizedBox(height: 8),
+                                Text(
+                                  '${snapshot.error}',
+                                  textAlign: TextAlign.center,
+                                ),
+                                TextButton(
+                                  onPressed: _retryMapStyle,
+                                  child: const Text('Retry'),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                    return const Center(child: CircularProgressIndicator());
+                  }
+
+                  return fmap.FlutterMap(
+                    mapController: _mapController,
+                    options: fmap.MapOptions(
+                      initialCenter: selected != null
+                          ? latlng.LatLng(selected.latitude, selected.longitude)
+                          : _egyptCenter,
+                      initialZoom: selected != null ? _focusedZoom : _egyptZoom,
+                    ),
+                    children: [
+                      vector_tiles.VectorTileLayer(
+                        theme: style.theme,
+                        tileProviders: style.providers,
+                        rasterSources: style.rasterSources,
+                        sprites: style.sprites,
+                        glyphs: style.glyphs,
+                        labelMode: vector_tiles.LabelMode.screen,
+                        logger: const vector_tiles.Logger.console(),
+                      ),
+                      fmap.MarkerLayer(
+                        markers: _markersFor(state.visiblePlaces),
+                      ),
+                    ],
+                  );
+                },
               ),
+
               if (selected != null)
                 Positioned(
                   left: 16,

@@ -50,7 +50,7 @@ Get the latest Android APK from the [Releases](../../releases) page.
 | Firebase Cloud Messaging | Push notifications |
 | Paymob | Card and wallet payments |
 | Cloudinary | Image and document uploads |
-| flutter_map | Maps with OpenStreetMap tiles |
+| flutter_map + flutter_map_vector_tiles | OpenFreeMap vector tiles with screen-aligned labels |
 
 ## Architecture
 
