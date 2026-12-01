@@ -27,7 +27,11 @@ import '../../place_details/view/place_details_view.dart';
 const _egyptCenter = latlng.LatLng(26.8206, 30.8025);
 const _egyptZoom = 5.5;
 const _focusedZoom = 12.0;
-const _mapStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
+const _lightMapStyleUrl = 'https://tiles.openfreemap.org/styles/liberty';
+const _darkMapStyleUrl = 'asset://assets/maps/triply_dark_style.json';
+
+String mapStyleUrlForBrightness(Brightness brightness) =>
+    brightness == Brightness.dark ? _darkMapStyleUrl : _lightMapStyleUrl;
 
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
@@ -40,35 +44,41 @@ class _MapScreenState extends State<MapScreen> {
   MapCubit get controller => context.read<MapCubit>();
   late final TextEditingController searchController;
   final fmap.MapController _mapController = fmap.MapController();
-  final List<Future<vector_tiles.Style>> _mapStyleRequests = [];
+  final Map<Brightness, Future<vector_tiles.Style>> _mapStyleRequests = {};
+  Brightness? _mapBrightness;
   late Future<vector_tiles.Style> _mapStyleFuture;
 
   @override
   void initState() {
     super.initState();
     searchController = TextEditingController();
-    _mapStyleFuture = _loadMapStyle();
   }
 
-  Future<vector_tiles.Style> _loadMapStyle() {
+  Future<vector_tiles.Style> _loadMapStyle(Brightness brightness) {
     final request = vector_tiles.StyleReader(
-      uri: _mapStyleUrl,
+      uri: mapStyleUrlForBrightness(brightness),
       language: 'en',
       logger: const vector_tiles.Logger.console(),
     ).read();
-    _mapStyleRequests.add(request);
+    _mapStyleRequests[brightness] = request;
     return request;
   }
 
   void _retryMapStyle() {
     setState(() {
-      _mapStyleFuture = _loadMapStyle();
+      _mapStyleFuture = _loadMapStyle(_mapBrightness!);
     });
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final brightness = Theme.of(context).brightness;
+    if (_mapBrightness != brightness) {
+      _mapBrightness = brightness;
+      _mapStyleFuture =
+          _mapStyleRequests[brightness] ?? _loadMapStyle(brightness);
+    }
     if (searchController.text != controller.searchQuery) {
       searchController.text = controller.searchQuery;
     }
@@ -128,7 +138,7 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void dispose() {
     searchController.dispose();
-    for (final request in _mapStyleRequests) {
+    for (final request in _mapStyleRequests.values) {
       request.then((style) => style.dispose()).ignore();
     }
     super.dispose();

@@ -50,7 +50,9 @@ Get the latest Android APK from the [Releases](../../releases) page.
 | Firebase Cloud Messaging | Push notifications |
 | Paymob | Card and wallet payments |
 | Cloudinary | Image and document uploads |
-| flutter_map + flutter_map_vector_tiles | OpenFreeMap vector tiles with screen-aligned labels |
+| flutter_map + flutter_map_vector_tiles | OpenFreeMap vector tiles, a custom navy/teal dark palette, and screen-aligned labels |
+
+The dark map palette is adapted from [OpenFreeMap Dark](https://github.com/hyperknot/openfreemap-styles/tree/main/styles/dark), based on OpenMapTiles Dark Matter. Map data © OpenStreetMap contributors.
 
 ## Architecture
 
