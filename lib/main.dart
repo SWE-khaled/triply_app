@@ -238,7 +238,10 @@ class MyApp extends StatelessWidget {
           create: (context) =>
               ProfileDetailsCubit(userId: context.read<AuthCubit>().user?.uid),
         ),
-        BlocProvider(create: (_) => ProfilePostsCubit()),
+        BlocProvider(
+          create: (context) =>
+              ProfilePostsCubit(userId: context.read<AuthCubit>().user?.uid),
+        ),
         BlocProvider(
           create: (context) => UpdateProfileCubit(
             onUpdated: () => context.read<AuthCubit>().refreshUser(),
@@ -276,6 +279,14 @@ class MyApp extends StatelessWidget {
       ],
       child: BlocListener<AuthCubit, AuthState>(
         listener: (context, state) async {
+          if (state is AuthSuccess) {
+            context.read<ProfileDetailsCubit>().setAccount(state.user.uid);
+            context.read<ProfilePostsCubit>().setAccount(state.user.uid);
+          } else if (state is AuthUnauthenticated) {
+            context.read<ProfileDetailsCubit>().setAccount(null);
+            context.read<ProfilePostsCubit>().setAccount(null);
+          }
+
           final accountId = state is AuthSuccess ? state.user.uid : null;
           final role = state is AuthSuccess
               ? state.role?.value ?? await AppPrefs.instance.lastRole()

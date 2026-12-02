@@ -26,24 +26,43 @@ class ProfileDetailsCubit extends Cubit<ProfileDetailsState>
     if (id != null) unawaited(load(id));
   }
 
-  final String? _userId;
+  String? _userId;
   final AuthRepository _repository;
 
-  bool _loading = false;
+  String? _loadingUserId;
+  int _loadGeneration = 0;
+
+  /// Switches the profile to the active account and discards the previous
+  /// account's fields before starting the new read.
+  void setAccount(String? userId) {
+    if (_userId == userId) return;
+    _userId = userId;
+    _loadGeneration++;
+    _loadingUserId = null;
+
+    if (userId == null) {
+      safeEmit(const ProfileDetailsInitial(isLoading: false, hasLoaded: true));
+      return;
+    }
+
+    safeEmit(const ProfileDetailsLoading());
+    unawaited(load());
+  }
 
   /// Loads (or reloads) the profile. The first read shows the shimmer; a
   /// retry after an error keeps the error view until this resolves, matching
   /// the previous behavior.
   Future<void> load([String? userId]) async {
     final id = userId ?? _userId;
-    if (id == null || _loading) return;
-    _loading = true;
-    if (state is ProfileDetailsInitial) {
+    if (id == null || _loadingUserId == id) return;
+    final generation = ++_loadGeneration;
+    _loadingUserId = id;
+    if (state is ProfileDetailsInitial && !state.isLoading) {
       safeEmit(const ProfileDetailsLoading());
     }
     try {
       final data = await _repository.getUserProfile(id);
-      if (isClosed) return;
+      if (isClosed || generation != _loadGeneration || id != _userId) return;
 
       final savedDisplayName = data?['displayName'];
       final savedFullName = data?['fullName'];
@@ -75,7 +94,7 @@ class ProfileDetailsCubit extends Cubit<ProfileDetailsState>
         ),
       );
     } catch (error) {
-      if (isClosed) return;
+      if (isClosed || generation != _loadGeneration || id != _userId) return;
       safeEmit(
         ProfileDetailsError(
           message: pageLoadErrorMessage(error),
@@ -90,7 +109,7 @@ class ProfileDetailsCubit extends Cubit<ProfileDetailsState>
         ),
       );
     } finally {
-      _loading = false;
+      if (generation == _loadGeneration) _loadingUserId = null;
     }
   }
 

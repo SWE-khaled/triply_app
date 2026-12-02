@@ -12,18 +12,21 @@ import 'profile_posts_state.dart';
 /// the optimistic removal to its own snapshot.
 class ProfilePostsCubit extends Cubit<ProfilePostsState>
     with SafeEmitMixin<ProfilePostsState> {
-  ProfilePostsCubit({CommunityPostsRepository? postsRepository})
-    : _repository = postsRepository ?? FirestoreCommunityPostsRepository(),
+  ProfilePostsCubit({String? userId, CommunityPostsRepository? postsRepository})
+    : _accountId = userId,
+      _repository = postsRepository ?? FirestoreCommunityPostsRepository(),
       super(const ProfilePostsInitial()) {
     safeEmit(const ProfilePostsLoading());
     _listen();
   }
 
+  String? _accountId;
   final CommunityPostsRepository _repository;
 
   StreamSubscription<List<CommunityPost>>? _subscription;
   List<CommunityPost> _posts = const [];
   bool _hasLoaded = false;
+  int _subscriptionGeneration = 0;
 
   /// Authoritative snapshot for derived reads.
   List<CommunityPost> get posts => _posts;
@@ -33,25 +36,43 @@ class ProfilePostsCubit extends Cubit<ProfilePostsState>
   List<CommunityPost> myPosts(String? uid) {
     if (uid == null || uid.isEmpty) return const [];
     return _posts
-        .where(
-          (post) => post.authorId.isNotEmpty && post.authorId == uid,
-        )
+        .where((post) => post.authorId.isNotEmpty && post.authorId == uid)
         .toList(growable: false);
   }
 
+  /// Rebinds the private-post stream to the active account and clears any
+  /// snapshot belonging to the account that just signed out.
+  void setAccount(String? userId) {
+    if (_accountId == userId) return;
+    _accountId = userId;
+    _subscriptionGeneration++;
+    unawaited(_subscription?.cancel());
+    _subscription = null;
+    _posts = const [];
+    _hasLoaded = false;
+
+    if (userId == null) {
+      _hasLoaded = true;
+      safeEmit(const ProfilePostsSuccess(posts: []));
+      return;
+    }
+
+    safeEmit(const ProfilePostsLoading());
+    _listen();
+  }
+
   void _listen() {
+    final generation = ++_subscriptionGeneration;
     _subscription = _repository.watchMyPosts().listen(
       (posts) {
-        if (isClosed) return;
+        if (isClosed || generation != _subscriptionGeneration) return;
         _posts = List.unmodifiable(posts);
         _hasLoaded = true;
         safeEmit(ProfilePostsSuccess(posts: _posts));
       },
       onError: (Object error, StackTrace stackTrace) {
-        if (isClosed) return;
-        safeEmit(
-          ProfilePostsError(posts: _posts, hasLoaded: _hasLoaded),
-        );
+        if (isClosed || generation != _subscriptionGeneration) return;
+        safeEmit(ProfilePostsError(posts: _posts, hasLoaded: _hasLoaded));
       },
     );
   }
@@ -60,6 +81,7 @@ class ProfilePostsCubit extends Cubit<ProfilePostsState>
   /// visible until the stream answers, as before.
   void retry() {
     unawaited(_subscription?.cancel());
+    _subscription = null;
     _listen();
   }
 
@@ -71,6 +93,7 @@ class ProfilePostsCubit extends Cubit<ProfilePostsState>
 
   @override
   Future<void> close() async {
+    _subscriptionGeneration++;
     await _subscription?.cancel();
     return super.close();
   }
