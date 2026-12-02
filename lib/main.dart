@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -56,17 +58,162 @@ import 'features/tourist/popular/cubit/popular_cubit.dart';
 import 'features/tourist/guides/cubit/guides_cubit.dart';
 import 'features/tourist/trips/cubit/trips_cubit.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  await NotificationService().initFCM();
-  try {
-    await dotenv.load(fileName: '.env');
-  } catch (_) {}
-  PaymobSettings.initialize();
-  DioHelper().initialization();
-  runApp(const MyApp());
+  runApp(const AppBootstrap());
+}
+
+class AppBootstrap extends StatefulWidget {
+  const AppBootstrap({super.key});
+
+  @override
+  State<AppBootstrap> createState() => _AppBootstrapState();
+}
+
+class _AppBootstrapState extends State<AppBootstrap> {
+  static const _firebaseInitializationTimeout = Duration(seconds: 20);
+
+  bool _initializing = true;
+  Object? _initializationError;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_initialize());
+  }
+
+  Future<void> _initialize() async {
+    try {
+      if (Firebase.apps.isEmpty) {
+        await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform,
+        ).timeout(_firebaseInitializationTimeout);
+      }
+      FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+      try {
+        await dotenv.load(fileName: '.env');
+      } catch (_) {}
+      PaymobSettings.initialize();
+      DioHelper().initialization();
+
+      if (!mounted) return;
+      setState(() {
+        _initializing = false;
+        _initializationError = null;
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_initializeNotifications());
+      });
+    } catch (error, stackTrace) {
+      debugPrint('AppBootstrap.initialize failed — $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (!mounted) return;
+      setState(() {
+        _initializing = false;
+        _initializationError = error;
+      });
+    }
+  }
+
+  Future<void> _initializeNotifications() async {
+    try {
+      await NotificationService().initFCM();
+    } catch (error, stackTrace) {
+      debugPrint('AppBootstrap notification initialization failed — $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
+  }
+
+  void _retryInitialization() {
+    setState(() {
+      _initializing = true;
+      _initializationError = null;
+    });
+    unawaited(_initialize());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_initializing) {
+      return const MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          backgroundColor: Color(0xFFF8F4E9),
+          body: Center(
+            child: CircularProgressIndicator(color: Color(0xFF0E5261)),
+          ),
+        ),
+      );
+    }
+
+    if (_initializationError != null) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: _InitializationErrorScreen(onRetry: _retryInitialization),
+      );
+    }
+
+    return const MyApp();
+  }
+}
+
+class _InitializationErrorScreen extends StatelessWidget {
+  const _InitializationErrorScreen({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8F4E9),
+      body: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.cloud_off_outlined,
+                  size: 56,
+                  color: Color(0xFF0E5261),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'Could not start Triply',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0E5261),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                const Text(
+                  'Triply could not finish setting up. Please try again.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFF6B7478)),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton(
+                  onPressed: onRetry,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF0E5261),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 32,
+                      vertical: 14,
+                    ),
+                  ),
+                  child: const Text('Try again'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class MyApp extends StatelessWidget {
