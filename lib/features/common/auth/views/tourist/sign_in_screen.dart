@@ -211,7 +211,21 @@ class _SignInScreenState extends State<SignInScreen> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _buildHeader(),
+          Stack(
+            children: [
+              _buildHeader(),
+              Positioned(
+                top: MediaQuery.paddingOf(context).top + 12,
+                right: 20,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context)
+                      .pushNamedAndRemoveUntil(AppRoutes.home, (_) => false),
+                  style: TextButton.styleFrom(foregroundColor: Colors.white),
+                  child: const Text('Skip for now'),
+                ),
+              ),
+            ],
+          ),
           Expanded(
             child: SingleChildScrollView(
               child: Padding(

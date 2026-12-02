@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/sign_in_required_dialog.dart';
 import '../../../../core/network/cached_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:triply/core/theme/app_colors.dart';
@@ -25,6 +26,7 @@ class PostCard extends StatelessWidget {
   });
 
   Future<void> _confirmDelete(BuildContext context) async {
+    if (!await requireSignIn(context) || !context.mounted) return;
     final confirmed = await ConfirmDeleteDialog.show(context);
     if (confirmed && context.mounted) {
       await context.read<PostActionsCubit>().delete();
@@ -195,8 +197,10 @@ class PostCard extends StatelessWidget {
                       final likesCount = state.likesCount ?? post.likesCount;
                       return GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () =>
-                            context.read<PostActionsCubit>().toggleLike(),
+                        onTap: () async {
+                          if (!await requireSignIn(context) || !context.mounted) return;
+                          context.read<PostActionsCubit>().toggleLike();
+                        },
                         child: Padding(
                           padding: const EdgeInsets.all(4),
                           child: Row(

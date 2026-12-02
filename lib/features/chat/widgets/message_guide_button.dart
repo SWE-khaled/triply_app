@@ -4,6 +4,7 @@ import 'package:triply/core/routing/app_routes.dart';
 import 'package:triply/core/theme/app_colors.dart';
 import 'package:triply/core/theme/app_theme_colors.dart';
 import 'package:triply/core/theme/app_theme_dark.dart';
+import 'package:triply/core/widgets/sign_in_required_dialog.dart';
 
 import '../data/chat_roles.dart';
 
@@ -55,7 +56,8 @@ class MessageGuideButton extends StatelessWidget {
   }
 
   Widget _button(BuildContext context) {
-    void open() {
+    Future<void> open() async {
+      if (!await requireSignIn(context) || !context.mounted) return;
       Navigator.of(context).push(
         AppRoutes.chatWithGuide(
           guideId: guideId,

@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../core/widgets/app_shimmer.dart';
+import '../../../../core/widgets/sign_in_required_dialog.dart';
 import '../../guides/view/guide_profile_screen.dart';
 import 'package:triply/features/chat/widgets/message_guide_button.dart';
 import '../../my_trips/widgets/booking_badges.dart';
@@ -237,9 +238,10 @@ class TripDetailsScreen extends StatelessWidget {
                           BookingBar(
                             details: details,
                             showBookNow: !isBooked,
-                            onBookNow: () => Navigator.of(
-                              context,
-                            ).push(AppRoutes.booking(trip)),
+                             onBookNow: () async {
+                               if (!await requireSignIn(context) || !context.mounted) return;
+                               Navigator.of(context).push(AppRoutes.booking(trip));
+                             },
                           ),
                           if (details.guideId.isNotEmpty) ...[
                             const SizedBox(height: 12),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/sign_in_required_dialog.dart';
 import '../../../../core/network/cached_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:triply/core/routing/app_routes.dart';
@@ -442,7 +443,8 @@ class _GuideProfileScreenState extends State<GuideProfileScreen> {
           children: [
             Expanded(
               child: ElevatedButton(
-                onPressed: () {
+                onPressed: () async {
+                  if (!await requireSignIn(context) || !mounted) return;
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => BookingScreen(guide: guide),

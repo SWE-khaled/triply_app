@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubit/story_actions_cubit.dart';
 import '../cubit/story_actions_state.dart';
 import '../../../../core/widgets/confirm_delete_dialog.dart';
+import '../../../../core/widgets/sign_in_required_dialog.dart';
 import '../model/community_story.dart';
 import '../widget/story_progress_bars.dart';
 import '../widget/story_viewer_header.dart';
@@ -243,6 +244,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
   }
 
   Future<void> _confirmDelete(CommunityStory story) async {
+    if (!await requireSignIn(context) || !mounted) return;
     _pause();
 
     final confirmed = await ConfirmDeleteDialog.show(

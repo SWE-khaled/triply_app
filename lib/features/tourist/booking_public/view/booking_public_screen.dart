@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
 import '../../../../core/widgets/circle_back_button.dart';
+import '../../../../core/widgets/sign_in_required_dialog.dart';
 import '../../checkout/view/payment_view.dart';
 import '../../trips/models/trip.dart';
 import '../cubit/booking_public_cubit.dart';
@@ -43,7 +44,8 @@ class _BookingPublicScreenState extends State<BookingPublicScreen> {
 
   /// UI-only dispatch: the booking is created as `pending`/`pending` with its
   /// seats reserved first; only a successful Paymob payment confirms it.
-  void _confirm() {
+  Future<void> _confirm() async {
+    if (!await requireSignIn(context) || !mounted) return;
     final cubit = context.read<BookingPublicCubit>();
     cubit.createBooking(
       tripId: widget.trip.id,

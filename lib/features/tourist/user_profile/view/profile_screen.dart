@@ -5,6 +5,7 @@ import 'package:triply/core/routing/app_routes.dart';
 import '../../../../core/data/my_bookings_public.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
+import '../../../../core/widgets/sign_in_required_dialog.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../core/widgets/app_shimmer.dart';
 import '../../../../core/widgets/profile_avatar.dart';
@@ -124,8 +125,10 @@ class _ProfileBodyState extends State<_ProfileBody> {
                   actions: [
                     IconButton(
                       tooltip: 'Edit profile',
-                      onPressed: () =>
-                          _edit(context, detailsState, name, photo),
+                      onPressed: () async {
+                        if (!await requireSignIn(context) || !context.mounted) return;
+                        await _edit(context, detailsState, name, photo);
+                      },
                       icon: Icon(
                         Icons.edit_outlined,
                         color: _profileColor(

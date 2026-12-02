@@ -33,7 +33,9 @@ class ThemeCubit extends Cubit<bool> {
         accountId.isEmpty ||
         roleToSave == null ||
         (roleToSave != 'tourist' && roleToSave != 'guide')) {
-      emit(false);
+      // A guest may change the in-memory app theme without creating an
+      // account-scoped preference.
+      emit(enabled);
       return;
     }
     _role = roleToSave;

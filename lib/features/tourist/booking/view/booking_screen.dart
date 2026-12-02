@@ -7,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
 import '../../../../core/widgets/circle_back_button.dart';
+import '../../../../core/widgets/sign_in_required_dialog.dart';
 import '../cubit/booking_cubit.dart';
 import '../cubit/booking_state.dart';
 import 'package:triply/features/tourist/booking/widgets/booking_widgets.dart';
@@ -1065,7 +1066,10 @@ class _BookingScreenState extends State<BookingScreen> {
 
   /// UI-only: the write, validation and payment orchestration live in
   /// [BookingCubit]; this just dispatches the action.
-  void _openCheckout() => _controller.startPrivateBooking();
+  Future<void> _openCheckout() async {
+    if (!await requireSignIn(context) || !mounted) return;
+    _controller.startPrivateBooking();
+  }
 
   Widget _sectionLabel(String text) {
     return Text(
