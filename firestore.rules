@@ -244,7 +244,8 @@ service cloud.firestore {
     }
         // ── community posts ───────────────────────────────────────────────
         match /communityPosts/{postId} {
-          allow read: if isSignedIn();
+          // Feed content is public; mutations below remain authenticated.
+          allow read: if true;
 
           allow create: if isSignedIn()
             && request.resource.data.authorId == request.auth.uid
@@ -334,6 +335,42 @@ match /communityStories/{storyId} {
   allow update: if false;
 
   allow delete: if isAdmin() || isOwner(resource.data.authorId);
+}
+
+match /communityStoryPresence/{storyId} {
+  function storyAfter() {
+    return getAfter(
+      /databases/$(database)/documents/communityStories/$(storyId)
+    ).data;
+  }
+
+  // This collection contains only allow-listed ring metadata, never Story media.
+  allow read: if true;
+
+  allow create: if isSignedIn()
+    && request.resource.data.keys().hasOnly([
+         'authorId',
+         'authorName',
+         'authorAvatarUrl',
+         'expiresAt'
+       ])
+    && request.resource.data.authorId == request.auth.uid
+    && existsAfter(
+         /databases/$(database)/documents/communityStories/$(storyId)
+       )
+    && storyAfter().authorId == request.auth.uid
+    && request.resource.data.authorName == storyAfter().authorName
+    && request.resource.data.authorAvatarUrl == storyAfter().authorAvatarUrl
+    && request.resource.data.expiresAt == storyAfter().expiresAt
+    && request.resource.data.expiresAt > request.time;
+
+  allow update: if false;
+
+  allow delete: if isSignedIn()
+    && resource.data.authorId == request.auth.uid
+    && !existsAfter(
+         /databases/$(database)/documents/communityStories/$(storyId)
+       );
 }
 
 

@@ -73,7 +73,7 @@ class NotificationService {
     await _messaging.requestPermission(alert: true, badge: true, sound: true);
 
     // 2) إعداد الإشعارات المحلية + الضغط على الإشعار
-    const androidInit = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const androidInit = AndroidInitializationSettings('ic_notification');
     await _localNotifications.initialize(
       settings: const InitializationSettings(android: androidInit),
       onDidReceiveNotificationResponse: _onLocalTap,
@@ -254,6 +254,7 @@ class NotificationService {
             _channel.id,
             _channel.name,
             channelDescription: _channel.description,
+            icon: 'ic_notification',
             importance: Importance.high,
             priority: Priority.high,
           ),
