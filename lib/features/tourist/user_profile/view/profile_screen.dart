@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:triply/core/routing/app_routes.dart';
-import '../../../../core/data/my_bookings_public.dart';
 import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
 import '../../../../core/widgets/sign_in_required_dialog.dart';
@@ -21,6 +20,8 @@ import '../cubit/profile_details_cubit.dart';
 import '../cubit/profile_details_state.dart';
 import '../cubit/profile_posts_cubit.dart';
 import '../cubit/profile_posts_state.dart';
+import '../cubit/profile_trips_cubit.dart';
+import '../cubit/profile_trips_state.dart';
 import '../widget/edit_profile_sheet.dart';
 import 'my_posts_screen.dart';
 import 'settings_screen.dart';
@@ -126,7 +127,8 @@ class _ProfileBodyState extends State<_ProfileBody> {
                     IconButton(
                       tooltip: 'Edit profile',
                       onPressed: () async {
-                        if (!await requireSignIn(context) || !context.mounted) return;
+                        if (!await requireSignIn(context) || !context.mounted)
+                          return;
                         await _edit(context, detailsState, name, photo);
                       },
                       icon: Icon(
@@ -220,9 +222,40 @@ class _ProfileBodyState extends State<_ProfileBody> {
                             ],
                           ),
                           const SizedBox(height: 20),
-                          _stats(
-                            preferencesCubit.stats,
-                            postCount: mine.length,
+                          BlocBuilder<ProfileTripsCubit, ProfileTripsState>(
+                            builder: (context, tripsState) => Column(
+                              children: [
+                                _stats(
+                                  preferencesCubit.stats,
+                                  postCount: mine.length,
+                                  tripsCount: tripsState.count,
+                                ),
+                                if (tripsState.errorMessage != null) ...[
+                                  const SizedBox(height: 6),
+                                  Row(
+                                    children: [
+                                      Expanded(
+                                        child: Text(
+                                          tripsState.errorMessage!,
+                                          style: TextStyle(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.error,
+                                            fontSize: 12,
+                                          ),
+                                        ),
+                                      ),
+                                      TextButton(
+                                        onPressed: context
+                                            .read<ProfileTripsCubit>()
+                                            .retry,
+                                        child: const Text('Retry'),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ],
+                            ),
                           ),
                           const SizedBox(height: 18),
                           Text(
@@ -372,13 +405,18 @@ class _ProfileBodyState extends State<_ProfileBody> {
           bio: state.bio,
           phone: state.phone,
         ),
-      ));
+      ),
+    );
     if (saved == true && mounted) {
       detailsCubit.load();
     }
   }
 
-  Widget _stats(Map<String, int> stats, {required int? postCount}) => Container(
+  Widget _stats(
+    Map<String, int> stats, {
+    required int? postCount,
+    required int? tripsCount,
+  }) => Container(
     padding: const EdgeInsets.symmetric(vertical: 14),
     decoration: BoxDecoration(
       color: _profileColor(
@@ -394,7 +432,7 @@ class _ProfileBodyState extends State<_ProfileBody> {
     child: Row(
       children: [
         for (final entry in [
-          ('Trips', MyBookingsPublic.count),
+          ('Trips', tripsCount),
           ('Places', stats['places'] ?? 0),
           ('Posts', postCount),
           ('Reviews', stats['reviews'] ?? 0),

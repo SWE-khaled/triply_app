@@ -51,6 +51,7 @@ import 'features/tourist/user_profile/cubit/logout_cubit.dart';
 import 'features/tourist/user_profile/cubit/profile_cubit.dart';
 import 'features/tourist/user_profile/cubit/profile_details_cubit.dart';
 import 'features/tourist/user_profile/cubit/profile_posts_cubit.dart';
+import 'features/tourist/user_profile/cubit/profile_trips_cubit.dart';
 import 'features/tourist/user_profile/cubit/update_profile_cubit.dart';
 import 'features/tourist/trip_details/cubit/guide_phone_cubit.dart';
 import 'features/tourist/trip_details/cubit/trip_details_cubit.dart';
@@ -243,6 +244,10 @@ class MyApp extends StatelessWidget {
               ProfilePostsCubit(userId: context.read<AuthCubit>().user?.uid),
         ),
         BlocProvider(
+          create: (context) =>
+              ProfileTripsCubit(userId: context.read<AuthCubit>().user?.uid),
+        ),
+        BlocProvider(
           create: (context) => UpdateProfileCubit(
             onUpdated: () => context.read<AuthCubit>().refreshUser(),
           ),
@@ -282,9 +287,11 @@ class MyApp extends StatelessWidget {
           if (state is AuthSuccess) {
             context.read<ProfileDetailsCubit>().setAccount(state.user.uid);
             context.read<ProfilePostsCubit>().setAccount(state.user.uid);
+            context.read<ProfileTripsCubit>().setAccount(state.user.uid);
           } else if (state is AuthUnauthenticated) {
             context.read<ProfileDetailsCubit>().setAccount(null);
             context.read<ProfilePostsCubit>().setAccount(null);
+            context.read<ProfileTripsCubit>().setAccount(null);
           }
 
           final accountId = state is AuthSuccess ? state.user.uid : null;

@@ -13,6 +13,8 @@ import 'package:triply/features/tourist/community/model/community_post.dart';
 import 'package:triply/features/tourist/user_profile/cubit/profile_cubit.dart';
 import 'package:triply/features/tourist/user_profile/cubit/profile_details_cubit.dart';
 import 'package:triply/features/tourist/user_profile/cubit/profile_posts_cubit.dart';
+import 'package:triply/features/tourist/user_profile/cubit/profile_trips_cubit.dart';
+import 'package:triply/features/tourist/user_profile/data/profile_trips_repository.dart';
 import 'package:triply/features/tourist/user_profile/view/profile_screen.dart';
 import 'package:triply/features/tourist/user_profile/view/settings_screen.dart';
 import 'package:triply/features/tour_guide/profile_tg/view/guide_settings_screen.dart';
@@ -46,6 +48,7 @@ void main() {
       tester.widget<Text>(find.text('Bio')).style?.color,
       AppThemeDark.homeSectionTitle,
     );
+    expect(find.text('2'), findsOneWidget);
 
     await tester.pumpWidget(
       _app(ThemeMode.light, const ProfileScreen(), cubits),
@@ -165,6 +168,7 @@ Widget _app(ThemeMode mode, Widget home, _ProfileCubits cubits) {
       BlocProvider.value(value: cubits.theme),
       BlocProvider.value(value: cubits.details),
       BlocProvider.value(value: cubits.posts),
+      BlocProvider.value(value: cubits.trips),
     ],
     child: MaterialApp(
       theme: ThemeData.light(),
@@ -224,6 +228,10 @@ class _ProfileCubits {
       ),
       posts = ProfilePostsCubit(
         postsRepository: _FakeCommunityPostsRepository(),
+      ),
+      trips = ProfileTripsCubit(
+        userId: 'profile-test',
+        repository: _FakeProfileTripsRepository(),
       );
 
   final AuthCubit auth;
@@ -231,6 +239,7 @@ class _ProfileCubits {
   final ThemeCubit theme;
   final ProfileDetailsCubit details;
   final ProfilePostsCubit posts;
+  final ProfileTripsCubit trips;
 
   Future<void> close() async {
     await auth.close();
@@ -238,7 +247,13 @@ class _ProfileCubits {
     await theme.close();
     await details.close();
     await posts.close();
+    await trips.close();
   }
+}
+
+class _FakeProfileTripsRepository implements ProfileTripsRepository {
+  @override
+  Stream<int> watchTripsCount(String userId) => Stream.value(2);
 }
 
 class _FakeAuthRepository implements AuthRepository {
