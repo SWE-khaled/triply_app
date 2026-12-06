@@ -7,6 +7,7 @@ import '../../../../core/theme/app_theme_colors.dart';
 import '../../../../core/theme/app_theme_dark.dart';
 import '../../../../core/widgets/confirm_delete_dialog.dart';
 import '../../../../core/widgets/location_tag_chip.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../common/auth/cubit/auth_cubit.dart';
 import '../cubit/post_actions_cubit.dart';
 import '../cubit/post_actions_state.dart';
@@ -43,10 +44,13 @@ class PostCard extends StatelessWidget {
 
     return BlocListener<PostActionsCubit, PostActionsState>(
       listener: (context, state) {
-        if (!context.mounted || state.errorMessage == null) return;
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+        if (!context.mounted) return;
+        if (state.errorMessage case final message?) {
+          showAppSnackBar(context, message, icon: Icons.error_outline);
+        } else if (state is PostActionSucceeded &&
+            state.action == PostActionsCubit.deleteAction) {
+          showAppSnackBar(context, 'Deleted!');
+        }
       },
       child: Container(
         decoration: BoxDecoration(
@@ -198,7 +202,10 @@ class PostCard extends StatelessWidget {
                       return GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () async {
-                          if (!await requireSignIn(context) || !context.mounted) return;
+                          if (!await requireSignIn(context) ||
+                              !context.mounted) {
+                            return;
+                          }
                           context.read<PostActionsCubit>().toggleLike();
                         },
                         child: Padding(

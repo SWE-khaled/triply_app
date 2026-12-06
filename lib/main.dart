@@ -288,10 +288,12 @@ class MyApp extends StatelessWidget {
             context.read<ProfileDetailsCubit>().setAccount(state.user.uid);
             context.read<ProfilePostsCubit>().setAccount(state.user.uid);
             context.read<ProfileTripsCubit>().setAccount(state.user.uid);
+            context.read<CommunityStoriesCubit>().setAccount(state.user.uid);
           } else if (state is AuthUnauthenticated) {
             context.read<ProfileDetailsCubit>().setAccount(null);
             context.read<ProfilePostsCubit>().setAccount(null);
             context.read<ProfileTripsCubit>().setAccount(null);
+            context.read<CommunityStoriesCubit>().setAccount(null);
           }
 
           final accountId = state is AuthSuccess ? state.user.uid : null;

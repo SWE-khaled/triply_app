@@ -32,6 +32,8 @@ class CommunityStoriesCubit extends Cubit<CommunityStoriesState>
 
   StreamSubscription<List<CommunityStory>>? _subscription;
   Timer? _expiryTimer;
+  String? _accountId;
+  int _subscriptionGeneration = 0;
 
   List<CommunityStory> _stories = const [];
   List<CommunityStory> _myStories = const [];
@@ -39,6 +41,25 @@ class CommunityStoriesCubit extends Cubit<CommunityStoriesState>
 
   /// Authoritative snapshots for derived reads.
   List<CommunityStory> get myStories => _myStories;
+
+  /// Whether [accountId] owns an active Story in the current snapshot.
+  bool hasStoryFor(String? accountId) =>
+      accountId != null &&
+      accountId.isNotEmpty &&
+      _myStories.any((story) => story.authorId == accountId);
+
+  /// Drops account-specific data and reclassifies the feed for a new session.
+  void setAccount(String? accountId) {
+    if (_accountId == accountId) return;
+
+    _accountId = accountId;
+    _stories = const [];
+    _myStories = const [];
+    _hasLoaded = false;
+    safeEmit(const CommunityStoriesLoading());
+    unawaited(_subscription?.cancel());
+    _listen();
+  }
 
   /// Stories of a single user only — the viewer must never mix users.
   /// Ordered oldest first, which is the natural Story playback order.
@@ -61,9 +82,16 @@ class CommunityStoriesCubit extends Cubit<CommunityStoriesState>
   }
 
   void _listen() {
+    final generation = ++_subscriptionGeneration;
     _subscription = _repository.watchStories().listen(
-      _onStories,
-      onError: _onStoriesError,
+      (stories) {
+        if (generation == _subscriptionGeneration) _onStories(stories);
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        if (generation == _subscriptionGeneration) {
+          _onStoriesError(error, stackTrace);
+        }
+      },
     );
   }
 

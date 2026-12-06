@@ -22,6 +22,7 @@ import '../../../../core/theme/app_theme_dark.dart';
 import 'package:triply/core/routing/app_routes.dart';
 import '../../../../core/widgets/app_bottom_nav.dart';
 import '../../../../core/widgets/app_shimmer.dart';
+import '../../../../core/widgets/app_snackbar.dart';
 import '../../../../core/widgets/state_views.dart';
 import '../../../../core/widgets/circle_icon_button.dart';
 import '../widget/community_posts_empty_state.dart';
@@ -97,13 +98,37 @@ class _CommunityScreenState extends State<CommunityScreen>
 
     final publish = context.read<PublishContentCubit>();
     if (result.isStory) {
-      await publish.publishStory(result.image);
+      final image = result.image;
+      if (image == null) return;
+      final story = await publish.publishStory(image);
+      if (!context.mounted) return;
+      _showPublishOutcome(context, succeeded: story != null, publish: publish);
     } else {
-      await publish.publishPost(
+      final post = await publish.publishPost(
         images: result.images,
         text: result.text ?? '',
         location: result.location,
       );
+      if (!context.mounted) return;
+      _showPublishOutcome(context, succeeded: post != null, publish: publish);
+    }
+  }
+
+  void _showPublishOutcome(
+    BuildContext context, {
+    required bool succeeded,
+    required PublishContentCubit publish,
+  }) {
+    if (succeeded) {
+      showAppSnackBar(context, 'Posted!');
+    } else {
+      final state = publish.state;
+      if (state is PublishFailed) {
+        final message = state.errorMessage;
+        if (message != null) {
+          showAppSnackBar(context, message, icon: Icons.error_outline);
+        }
+      }
     }
   }
 
@@ -125,7 +150,10 @@ class _CommunityScreenState extends State<CommunityScreen>
       return;
     }
     if (picked == null || !context.mounted) return;
-    await context.read<PublishContentCubit>().publishStory(picked);
+    final publish = context.read<PublishContentCubit>();
+    final story = await publish.publishStory(picked);
+    if (!context.mounted) return;
+    _showPublishOutcome(context, succeeded: story != null, publish: publish);
   }
 
   /// Opens the viewer with ONLY the tapped user's stories - never mixed.
@@ -152,291 +180,246 @@ class _CommunityScreenState extends State<CommunityScreen>
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<PublishContentCubit, PublishContentState>(
-      listener: (context, state) {
-        if (!mounted) return;
-        if (state is ContentPublished) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Posted!',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
-              ),
-            ),
-          );
-        } else if (state is PublishFailed && state.errorMessage != null) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
-        }
-      },
-      child: BlocBuilder<CommunityStoriesCubit, CommunityStoriesState>(
-        builder: (context, storyState) {
-          return BlocBuilder<CommunityPostsCubit, CommunityPostsState>(
-            builder: (context, postState) {
-              final currentUserId = context.watch<AuthCubit>().user?.uid ?? '';
-              final hasMyStory = storyState.myStories.isNotEmpty;
-              final rings = _storiesCubit.userRings;
-              final initialError = !postState.hasLoaded
-                  ? postState.errorMessage
-                  : !storyState.hasLoaded
-                  ? storyState.errorMessage
-                  : null;
+    return BlocBuilder<CommunityStoriesCubit, CommunityStoriesState>(
+      builder: (context, storyState) {
+        return BlocBuilder<CommunityPostsCubit, CommunityPostsState>(
+          builder: (context, postState) {
+            final currentUserId = context.watch<AuthCubit>().user?.uid ?? '';
+            final hasMyStory = _storiesCubit.hasStoryFor(currentUserId);
+            final rings = _storiesCubit.userRings;
+            final feedErrors = {
+              storyState.errorMessage,
+              postState.errorMessage,
+            }.whereType<String>();
+            final initialError = !postState.hasLoaded
+                ? postState.errorMessage
+                : null;
 
-              return Scaffold(
-                extendBody: true, // content extends under the glass nav
-                backgroundColor: AppThemeColors.resolve(
-                  context,
-                  light: Colors.white,
-                  dark: AppThemeDark.backgroundPrimary,
-                ),
-                body: SafeArea(
-                  bottom:
-                      false, // <-- let the content reach the bottom of the screen
-                  child: initialError != null
-                      ? AppErrorView(
-                          message: initialError,
-                          onRetry: () {
-                            if (postState.errorMessage == initialError) {
-                              context.read<CommunityPostsCubit>().retry();
-                            } else {
-                              _storiesCubit.retry();
-                            }
-                          },
-                        )
-                      : !postState.hasLoaded || !storyState.hasLoaded
-                      ? const _CommunitySkeleton()
-                      : Column(
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text(
-                                    'Community',
-                                    style: TextStyle(
-                                      fontSize: 28,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+            return Scaffold(
+              extendBody: true, // content extends under the glass nav
+              backgroundColor: AppThemeColors.resolve(
+                context,
+                light: Colors.white,
+                dark: AppThemeDark.backgroundPrimary,
+              ),
+              body: SafeArea(
+                bottom:
+                    false, // <-- let the content reach the bottom of the screen
+                child: initialError != null
+                    ? AppErrorView(
+                        message: initialError,
+                        onRetry: () {
+                          if (postState.errorMessage == initialError) {
+                            context.read<CommunityPostsCubit>().retry();
+                          } else {
+                            _storiesCubit.retry();
+                          }
+                        },
+                      )
+                    : !postState.hasLoaded
+                    ? const _CommunitySkeleton()
+                    : Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                const Text(
+                                  'Community',
+                                  style: TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
                                   ),
-                                  CircleIconButton(
-                                    icon: Icons.add,
-                                    onTap: () => _openComposer(context),
-                                    backgroundColor: AppColors.primaryTeal,
-                                    iconColor: Colors.white,
-                                    iconSize: 27,
-                                  ),
-                                ],
-                              ),
+                                ),
+                                CircleIconButton(
+                                  icon: Icons.add,
+                                  onTap: () => _openComposer(context),
+                                  backgroundColor: AppColors.primaryTeal,
+                                  iconColor: Colors.white,
+                                  iconSize: 27,
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 6),
-                            Expanded(
-                              child: CustomScrollView(
-                                slivers: [
-                                  SliverToBoxAdapter(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        SingleChildScrollView(
-                                          scrollDirection: Axis.horizontal,
-                                          child: Padding(
-                                            padding: const EdgeInsets.only(
-                                              left: 5,
-                                            ),
-                                            child: Row(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                MyStoryBubble(
-                                                  hasStory: hasMyStory,
-                                                  onAddTap: () =>
-                                                      _pickMyStoryImage(
-                                                        context,
-                                                      ),
-                                                  onViewTap: () {
-                                                    if (currentUserId
-                                                        .isNotEmpty) {
+                          ),
+                          const SizedBox(height: 6),
+                          Expanded(
+                            child: CustomScrollView(
+                              slivers: [
+                                SliverToBoxAdapter(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            left: 5,
+                                          ),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              MyStoryBubble(
+                                                hasStory: hasMyStory,
+                                                onAddTap: () =>
+                                                    _pickMyStoryImage(context),
+                                                onViewTap: () {
+                                                  if (currentUserId
+                                                      .isNotEmpty) {
+                                                    _openStoryViewerForUser(
+                                                      context,
+                                                      currentUserId,
+                                                    );
+                                                  }
+                                                },
+                                              ),
+                                              for (
+                                                var i = 0;
+                                                i < rings.length;
+                                                i++
+                                              ) ...[
+                                                const SizedBox(width: 14),
+                                                StoryRing(
+                                                  story: rings[i],
+                                                  ringColor: [
+                                                    AppColors.primaryTeal,
+                                                    AppColors.starGold,
+                                                    AppColors.accentOrange,
+                                                  ][i % 3],
+                                                  onTap: () =>
                                                       _openStoryViewerForUser(
                                                         context,
-                                                        currentUserId,
-                                                      );
-                                                    }
-                                                  },
+                                                        rings[i].authorId,
+                                                      ),
                                                 ),
-                                                for (
-                                                  var i = 0;
-                                                  i < rings.length;
-                                                  i++
-                                                ) ...[
-                                                  const SizedBox(width: 14),
-                                                  StoryRing(
-                                                    story: rings[i],
-                                                    ringColor: [
-                                                      AppColors.primaryTeal,
-                                                      AppColors.starGold,
-                                                      AppColors.accentOrange,
-                                                    ][i % 3],
-                                                    onTap: () =>
-                                                        _openStoryViewerForUser(
-                                                          context,
-                                                          rings[i].authorId,
-                                                        ),
-                                                  ),
-                                                ],
                                               ],
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      for (final message in feedErrors)
+                                        Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            16,
+                                            4,
+                                            16,
+                                            0,
+                                          ),
+                                          child: Text(
+                                            message,
+                                            style: TextStyle(
+                                              color: AppThemeColors.resolve(
+                                                context,
+                                                light: AppColors.textGrey,
+                                                dark:
+                                                    AppThemeDark.textSecondary,
+                                              ),
+                                              fontSize: 12,
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(height: 8),
-                                        if (storyState.errorMessage != null)
-                                          Padding(
-                                            padding: const EdgeInsets.fromLTRB(
-                                              16,
-                                              4,
-                                              16,
-                                              0,
+                                    ],
+                                  ),
+                                ),
+                                if (postState.showPostsEmptyState)
+                                  const SliverFillRemaining(
+                                    hasScrollBody: false,
+                                    child: Padding(
+                                      padding: EdgeInsets.only(bottom: 100),
+                                      child: CommunityPostsEmptyState(),
+                                    ),
+                                  )
+                                else
+                                  SliverPadding(
+                                    padding: const EdgeInsets.only(bottom: 100),
+                                    sliver: SliverList(
+                                      delegate: SliverChildBuilderDelegate((
+                                        context,
+                                        index,
+                                      ) {
+                                        final post = postState.posts[index];
+                                        final isFocused =
+                                            widget.focusPostId == post.id;
+                                        return Padding(
+                                          padding: const EdgeInsets.fromLTRB(
+                                            12,
+                                            8,
+                                            12,
+                                            16,
+                                          ),
+                                          child: BlocProvider<PostActionsCubit>(
+                                            key: isFocused
+                                                ? _focusedPostKey
+                                                : ValueKey(post.id),
+                                            create: (_) => PostActionsCubit(
+                                              post: post,
+                                              onDeleted: () => context
+                                                  .read<CommunityPostsCubit>()
+                                                  .removePost(post),
                                             ),
-                                            child: Text(
-                                              storyState.errorMessage!,
-                                              style: TextStyle(
-                                                color: AppThemeColors.resolve(
-                                                  context,
-                                                  light: AppColors.textGrey,
-                                                  dark: AppThemeDark
-                                                      .textSecondary,
-                                                ),
-                                                fontSize: 12,
+                                            child: DecoratedBox(
+                                              decoration: isFocused
+                                                  ? BoxDecoration(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            12,
+                                                          ),
+                                                      border: Border.all(
+                                                        color: AppColors
+                                                            .primaryTeal,
+                                                        width: 2,
+                                                      ),
+                                                    )
+                                                  : const BoxDecoration(),
+                                              child: PostCard(
+                                                post: post,
+                                                // Placeholders: no
+                                                // comments/share screens.
+                                                onComments: () {},
+                                                onShare: () {},
                                               ),
                                             ),
                                           ),
-                                        if (postState.errorMessage != null)
-                                          Padding(
-                                            padding: const EdgeInsets.fromLTRB(
-                                              16,
-                                              4,
-                                              16,
-                                              0,
-                                            ),
-                                            child: Text(
-                                              postState.errorMessage!,
-                                              style: TextStyle(
-                                                color: AppThemeColors.resolve(
-                                                  context,
-                                                  light: AppColors.textGrey,
-                                                  dark: AppThemeDark
-                                                      .textSecondary,
-                                                ),
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ),
-                                      ],
+                                        );
+                                      }, childCount: postState.posts.length),
                                     ),
                                   ),
-                                  if (postState.showPostsEmptyState)
-                                    const SliverFillRemaining(
-                                      hasScrollBody: false,
-                                      child: Padding(
-                                        padding: EdgeInsets.only(bottom: 100),
-                                        child: CommunityPostsEmptyState(),
-                                      ),
-                                    )
-                                  else
-                                    SliverPadding(
-                                      padding: const EdgeInsets.only(
-                                        bottom: 100,
-                                      ),
-                                      sliver: SliverList(
-                                        delegate: SliverChildBuilderDelegate((
-                                          context,
-                                          index,
-                                        ) {
-                                          final post = postState.posts[index];
-                                          final isFocused =
-                                              widget.focusPostId == post.id;
-                                          return Padding(
-                                            padding: const EdgeInsets.fromLTRB(
-                                              12,
-                                              8,
-                                              12,
-                                              16,
-                                            ),
-                                            child: BlocProvider<PostActionsCubit>(
-                                              key: isFocused
-                                                  ? _focusedPostKey
-                                                  : ValueKey(post.id),
-                                              create: (_) => PostActionsCubit(
-                                                post: post,
-                                                onDeleted: () => context
-                                                    .read<CommunityPostsCubit>()
-                                                    .removePost(post),
-                                              ),
-                                              child: DecoratedBox(
-                                                decoration: isFocused
-                                                    ? BoxDecoration(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              12,
-                                                            ),
-                                                        border: Border.all(
-                                                          color: AppColors
-                                                              .primaryTeal,
-                                                          width: 2,
-                                                        ),
-                                                      )
-                                                    : const BoxDecoration(),
-                                                child: PostCard(
-                                                  post: post,
-                                                  // Placeholders: no
-                                                  // comments/share screens.
-                                                  onComments: () {},
-                                                  onShare: () {},
-                                                ),
-                                              ),
-                                            ),
-                                          );
-                                        }, childCount: postState.posts.length),
-                                      ),
-                                    ),
-                                ],
-                              ),
+                              ],
                             ),
-                          ],
-                        ),
-                ),
-                bottomNavigationBar: AppBottomNav(
-                  currentIndex: 3,
-                  onTap: (index) {
-                    if (index == 0) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => const HomeScreen()),
-                      );
-                    } else if (index == 1) {
-                      Navigator.of(context).push(AppRoutes.myTrips());
-                    } else if (index == 2) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (_) => MapScreen()),
-                      ); // map
-                    } else if (index == 4) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ProfileScreen(),
-                        ),
-                      ); // profile
-                    }
-                  },
-                ),
-              );
-            },
-          );
-        },
-      ),
+                          ),
+                        ],
+                      ),
+              ),
+              bottomNavigationBar: AppBottomNav(
+                currentIndex: 3,
+                onTap: (index) {
+                  if (index == 0) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const HomeScreen()),
+                    );
+                  } else if (index == 1) {
+                    Navigator.of(context).push(AppRoutes.myTrips());
+                  } else if (index == 2) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => MapScreen()),
+                    ); // map
+                  } else if (index == 4) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                    ); // profile
+                  }
+                },
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }

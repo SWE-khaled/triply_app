@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/network/cached_image.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/widgets/app_snackbar.dart';
 import '../cubit/story_actions_cubit.dart';
 import '../cubit/story_actions_state.dart';
 import '../../../../core/widgets/confirm_delete_dialog.dart';
@@ -265,13 +266,14 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
 
     final state = _actions.state;
     if (state is StoryDeleteError) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(state.message)));
+      showAppSnackBar(context, state.message, icon: Icons.error_outline);
       _resume();
       return;
     }
 
+    if (state is StoryDeleted) {
+      showAppSnackBar(context, 'Deleted!');
+    }
     _reconcileAfterListChange(before, _actions.stories);
   }
 
