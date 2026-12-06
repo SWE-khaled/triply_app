@@ -23,6 +23,7 @@ Get the latest Android APK from the [Releases](../../releases) page.
 - Real-time chat with guides
 - Community posts and 24-hour stories
 - Light and dark mode
+- Guest flow
 
 ### Tour Guide
 - Profile and ID / license verification
