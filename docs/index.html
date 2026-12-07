@@ -1,0 +1,1084 @@
+﻿<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0E5261">
+  <meta name="color-scheme" content="light">
+
+  <title>Triply — Egypt travel marketplace with verified local guides</title>
+  <meta name="description" content="Triply connects tourists with administrator-verified tour guides across Egypt. Discover places, chat before booking, book private or public trips, and pay in EGP. Built with Flutter and Firebase.">
+  <meta name="robots" content="index,follow">
+
+  <!-- Social sharing. Replace the absolute URLs if you host this page on another domain. -->
+  <link rel="canonical" href="https://swe-khaled.github.io/triply_app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Triply">
+  <meta property="og:title" content="Triply — See Egypt with a guide you can trust">
+  <meta property="og:description" content="An Egypt-first travel marketplace: administrator-verified local guides, private and public trips, real-time chat before booking, and payment in EGP. Built with Flutter and Firebase.">
+  <meta property="og:url" content="https://swe-khaled.github.io/triply_app/">
+  <meta property="og:image" content="https://swe-khaled.github.io/triply_app/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Triply — See Egypt with a guide you can trust.">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ar_EG">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Triply — See Egypt with a guide you can trust">
+  <meta name="twitter:description" content="Verified local guides, private and public trips, chat before booking, and payment in EGP. An Egypt-first travel marketplace built with Flutter and Firebase.">
+  <meta name="twitter:image" content="https://swe-khaled.github.io/triply_app/assets/og-image.png">
+
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Adds the .js hook before first paint so reveal elements never flash, and
+       removes it again if the main script fails to load. -->
+  <script>
+    document.documentElement.classList.add("js");
+    setTimeout(function () {
+      if (!window.__triplyReady) document.documentElement.classList.remove("js");
+    }, 3000);
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Triply",
+    "applicationCategory": "TravelApplication",
+    "operatingSystem": "Android, iOS, Web",
+    "description": "An Egypt-focused travel marketplace connecting tourists with administrator-verified tour guides, with private and public bookings, real-time chat, and in-app payment in EGP.",
+    "inLanguage": ["en", "ar"],
+    "url": "https://swe-khaled.github.io/triply_app/",
+    "sameAs": ["https://github.com/SWE-khaled/triply_app"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="a11y.skip">Skip to content</a>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <div class="container site-header__inner">
+      <a class="brand" href="#top" aria-label="Triply — home">
+        <img class="brand__logo" src="assets/logo.png" width="362" height="229" alt="Triply logo" fetchpriority="high">
+      </a>
+
+      <nav class="nav" id="site-nav" aria-label="Primary">
+        <ul class="nav__list">
+          <li><a class="nav__link" href="#features" data-i18n="nav.features">Features</a></li>
+          <li><a class="nav__link" href="#how" data-i18n="nav.how">How it works</a></li>
+          <li><a class="nav__link" href="#guides" data-i18n="nav.guides">For guides</a></li>
+          <li><a class="nav__link" href="#tech" data-i18n="nav.tech">Tech</a></li>
+          <li><a class="nav__link" href="#download" data-i18n="nav.download">Download</a></li>
+          <li class="nav__cta"><a class="btn btn--primary btn--sm" href="#download" data-i18n="nav.get">Get the app</a></li>
+        </ul>
+      </nav>
+
+      <div class="site-header__actions">
+        <button class="lang" id="lang-toggle" type="button" lang="ar" aria-label="Switch to Arabic" data-i18n-aria="a11y.langSwitch">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.3 3.6 8.5S14.4 18.1 12 20.5C9.6 18.1 8.4 15.2 8.4 12S9.6 5.9 12 3.5Z"/></svg>
+          <span id="lang-label">العربية</span>
+        </button>
+        <button class="menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="menu-btn__bars" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="visually-hidden" data-i18n="a11y.menu">Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- ============ HERO ============ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__bg" aria-hidden="true">
+        <span class="blob blob--nile" data-parallax="0.12"></span>
+        <span class="blob blob--sunset" data-parallax="-0.08"></span>
+        <span class="blob blob--gold" data-parallax="0.05"></span>
+        <svg class="hero__pattern" width="100%" height="100%" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+              <circle cx="1.6" cy="1.6" r="1.6" fill="#0E5261" opacity=".14"/>
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#dots)"/>
+        </svg>
+      </div>
+
+      <div class="container hero__inner">
+        <div class="hero__copy">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Egypt-first travel marketplace</span></p>
+          <h1 class="hero__title" id="hero-title">
+            <span class="hero__line"><span data-i18n="hero.title1">See Egypt with</span></span>
+            <span class="hero__line"><span data-i18n="hero.title2">a guide you can trust.</span></span>
+          </h1>
+          <p class="hero__lede reveal" data-i18n="hero.lede">Triply connects tourists with local guides whose government ID and tour-guide license were reviewed and approved by the platform's administrators. Discover places, ask questions before you commit, book a private tour or join a public trip, and pay in Egyptian pounds.</p>
+          <div class="hero__actions reveal">
+            <a class="btn btn--primary btn--lg" href="#download">
+              <span data-i18n="hero.cta1">Get the app</span>
+              <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></svg>
+            </a>
+            <a class="btn btn--ghost btn--lg" href="#how" data-i18n="hero.cta2">See how it works</a>
+          </div>
+          <ul class="hero__chips reveal" aria-label="Highlights">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.2 4.3L19 7"/></svg><span data-i18n="hero.chip1">Administrator-verified guides</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.2 4.3L19 7"/></svg><span data-i18n="hero.chip2">Chat before you book</span></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.2 4.3L19 7"/></svg><span data-i18n="hero.chip3">Prices in EGP · test-mode payments</span></li>
+          </ul>
+        </div>
+
+        <div class="hero__visual reveal" data-delay="1">
+          <div class="hero__halo" aria-hidden="true"></div>
+
+          <div class="phone hero__phone" data-tilt data-parallax="-0.06" role="img" data-i18n-aria="mock.altHero" aria-label="Preview of the Triply app: discovering approved guides and trips in Egypt">
+            <div class="phone__frame">
+              <span class="phone__notch" aria-hidden="true"></span>
+              <div class="screen">
+                <div class="screen__status" aria-hidden="true"><span>9:41</span><span class="screen__status-icons"><i></i><i></i><i></i></span></div>
+                <div class="screen__top">
+                  <div>
+                    <p class="screen__kicker" data-i18n="mock.where">Where to?</p>
+                    <p class="screen__place" data-i18n="mock.place">Cairo, Egypt</p>
+                  </div>
+                  <span class="screen__avatar" aria-hidden="true">S</span>
+                </div>
+                <div class="screen__search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+                  <span data-i18n="mock.search">Search places, trips, guides</span>
+                </div>
+                <div class="screen__chips" aria-hidden="true">
+                  <span class="is-active" data-i18n="mock.chip1">All</span>
+                  <span data-i18n="mock.chip2">Pyramids</span>
+                  <span data-i18n="mock.chip3">Nile</span>
+                  <span data-i18n="mock.chip4">Old Cairo</span>
+                </div>
+
+                <article class="screen__hero">
+                  <div class="scene" aria-hidden="true">
+                    <span class="scene__sun"></span>
+                    <span class="scene__dune scene__dune--far"></span>
+                    <span class="scene__dune scene__dune--near"></span>
+                    <span class="scene__pyr scene__pyr--1"></span>
+                    <span class="scene__pyr scene__pyr--2"></span>
+                  </div>
+                  <div class="screen__hero-body">
+                    <span class="pill pill--gold" data-i18n="mock.approved">Approved guide</span>
+                    <p class="screen__title" data-i18n="mock.tripTitle">Giza Pyramids at golden hour</p>
+                    <p data-i18n="mock.tripMeta">Private tour · 4 hours · 2 travelers</p>
+                    <div class="screen__price">
+                      <strong data-i18n="mock.price">EGP 1,050</strong>
+                      <span data-i18n="mock.fee">incl. 5% service fee</span>
+                    </div>
+                  </div>
+                </article>
+
+                <div class="screen__row" aria-hidden="true">
+                  <article class="mini-card">
+                    <span class="mini-card__thumb mini-card__thumb--nile"></span>
+                    <p data-i18n="mock.mini1">Nile felucca</p>
+                    <span data-i18n="mock.mini1price">EGP 650</span>
+                  </article>
+                  <article class="mini-card">
+                    <span class="mini-card__thumb mini-card__thumb--souk"></span>
+                    <p data-i18n="mock.mini2">Old Cairo walk</p>
+                    <span data-i18n="mock.mini2price">EGP 800</span>
+                  </article>
+                </div>
+
+                <nav class="screen__tabs" aria-hidden="true">
+                  <span class="is-active"></span><span></span><span></span><span></span>
+                </nav>
+              </div>
+            </div>
+          </div>
+
+          <div class="float float--verify reveal" data-delay="2">
+            <span class="float__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M12 3.5 5 6v5.4c0 4.3 2.9 7.4 7 9.1 4.1-1.7 7-4.8 7-9.1V6l-7-2.5Z"/><path d="m8.8 12.2 2.4 2.4 4.4-4.6"/></svg>
+            </span>
+            <div><strong data-i18n="float.verifyTitle">Guide approved</strong><span data-i18n="float.verifyText">ID and license reviewed</span></div>
+          </div>
+
+          <div class="float float--chat reveal" data-delay="3">
+            <div class="bubbles" aria-hidden="true">
+              <span class="bubble bubble--in" data-i18n="float.chat1">Is the sunset slot free?</span>
+              <span class="bubble bubble--out" data-i18n="float.chat2">Yes — I can meet you at 5 pm.</span>
+            </div>
+            <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="float__caption" data-i18n="float.chatCaption">Real-time chat, before booking</span>
+          </div>
+
+          <div class="float float--pin reveal" data-delay="4">
+            <span class="pin" aria-hidden="true"><span class="pin__pulse"></span><span class="pin__dot"></span></span>
+            <div><strong data-i18n="float.pinTitle">Cairo · Giza</strong><span data-i18n="float.pinText">Places on the map</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FACT STRIP ============ -->
+    <section class="facts" aria-label="Key facts">
+      <div class="container facts__grid">
+        <div class="fact">
+          <p class="fact__num"><span data-count="3">3</span></p>
+          <p class="fact__label" data-i18n="facts.roles">roles in one app — tourists, guides, admins</p>
+        </div>
+        <div class="fact">
+          <p class="fact__num"><span data-count="5">5</span>%</p>
+          <p class="fact__label" data-i18n="facts.fee">service fee added at checkout, paid by the tourist</p>
+        </div>
+        <div class="fact">
+          <p class="fact__num"><span data-count="24">24</span>h</p>
+          <p class="fact__label" data-i18n="facts.stories">until a community story disappears</p>
+        </div>
+        <div class="fact">
+          <p class="fact__num"><span data-count="8">8</span>h</p>
+          <p class="fact__label" data-i18n="facts.day">counted as one full-day booking</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Inline icon sprite: one copy, reused with <use> to keep the page light. -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.3L19 7"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.4c0 4.3 2.9 7.4 7 9.1 4.1-1.7 7-4.8 7-9.1V6l-7-2.5Z"/><path d="m8.8 12.2 2.4 2.4 4.4-4.6"/></symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="15" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/><path d="M8.5 14h.01M12 14h.01M15.5 14h.01M8.5 17.5h.01M12 17.5h.01"/></symbol>
+      <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12.4c0 3.9-3.6 7-8 7-1 0-2-.2-2.9-.5L4.5 20l1.2-3.4A6.7 6.7 0 0 1 4 12.4c0-3.9 3.6-7 8-7s8 3.1 8 7Z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6"/><path d="M16 6.4a3.2 3.2 0 0 1 0 5.2M17.5 15.2c1.7.6 2.8 2.1 3.1 4.3"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 15.5H6l1.4-2.2V10a4.6 4.6 0 0 1 9.2 0v3.3L18 15.5Z"/><path d="M10 18.5a2 2 0 0 0 4 0"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="17" height="13" rx="3"/><circle cx="12" cy="13" r="3.4"/><path d="M8.5 6.5 10 4h4l1.5 2.5"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17M16 14.5h1.5"/><path d="M6 6V5a1.5 1.5 0 0 1 1.9-1.4l9.6 2.4"/></symbol>
+      <symbol id="i-layout" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M3.5 9.5h17M10 9.5V20"/></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><path d="M4.5 6.5h.01M4.5 12h.01M4.5 17.5h.01"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 20V4.5h7.5l1 2.5H19v8h-5.5l-1-2.5H6"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.2 14.4a1.6 1.6 0 0 0 .3 1.8l.1.1-2.1 2.1-.1-.1a1.6 1.6 0 0 0-1.8-.3 1.6 1.6 0 0 0-1 1.5V20h-3v-.5a1.6 1.6 0 0 0-1-1.5 1.6 1.6 0 0 0-1.8.3l-.1.1-2.1-2.1.1-.1a1.6 1.6 0 0 0 .3-1.8 1.6 1.6 0 0 0-1.5-1H4v-3h.5a1.6 1.6 0 0 0 1.5-1 1.6 1.6 0 0 0-.3-1.8l-.1-.1 2.1-2.1.1.1a1.6 1.6 0 0 0 1.8.3 1.6 1.6 0 0 0 1-1.5V4h3v.5a1.6 1.6 0 0 0 1 1.5 1.6 1.6 0 0 0 1.8-.3l.1-.1 2.1 2.1-.1.1a1.6 1.6 0 0 0-.3 1.8 1.6 1.6 0 0 0 1.5 1h.5v3h-.5a1.6 1.6 0 0 0-1.5 1Z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.3 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.3-3.6-8.5S9.6 5.9 12 3.5Z"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 8-4 4 4 4M15.5 8l4 4-4 4M13.5 5.5l-3 13"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 19.5h14"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3"/><path d="M10.5 18.5h3"/></symbol>
+    </svg>
+
+    <!-- ============ PROBLEM / SOLUTION ============ -->
+    <section class="section section--white" id="problem" aria-labelledby="problem-title">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="prob.eyebrow">Why Triply exists</span></p>
+          <h2 id="problem-title" class="reveal" data-i18n="prob.title">Two gaps in Egyptian tourism. One marketplace.</h2>
+          <p class="section__lede reveal" data-i18n="prob.lede">Tourists struggle to judge who to trust, and independent guides struggle to be found. Triply puts verification, discovery, booking and conversation in the same place.</p>
+        </div>
+
+        <div class="split">
+          <article class="panel panel--problem reveal">
+            <header class="panel__head">
+              <span class="panel__num" aria-hidden="true">01</span>
+              <div>
+                <h3 data-i18n="prob.forTourists">For tourists</h3>
+                <p data-i18n="prob.forTouristsSub">Trust is hard to verify, and offers are scattered.</p>
+              </div>
+            </header>
+            <ul class="ticks ticks--warn">
+              <li><strong data-i18n="prob.p1t">Who is behind the offer?</strong><span data-i18n="prob.p1s">Many offers, few ways to check identity or licensing before paying.</span></li>
+              <li><strong data-i18n="prob.p2t">Discovery is fragmented</strong><span data-i18n="prob.p2s">Destinations, activities and guides live in different places, so comparing costs time.</span></li>
+              <li><strong data-i18n="prob.p3t">Questions come too late</strong><span data-i18n="prob.p3s">Informal channels leave little room to ask what is included before committing.</span></li>
+            </ul>
+          </article>
+
+          <article class="panel panel--solution reveal" data-delay="1">
+            <header class="panel__head">
+              <span class="panel__num" aria-hidden="true">02</span>
+              <div>
+                <h3 data-i18n="prob.forGuides">For independent guides</h3>
+                <p data-i18n="prob.forGuidesSub">Customer access depends on word of mouth.</p>
+              </div>
+            </header>
+            <ul class="ticks ticks--warn">
+              <li><strong data-i18n="prob.p4t">Unpredictable demand</strong><span data-i18n="prob.p4s">Bookings come from personal contacts and referrals, not from a steady channel.</span></li>
+              <li><strong data-i18n="prob.p5t">No single home</strong><span data-i18n="prob.p5s">A profile, trips, bookings and customer chat are spread across tools.</span></li>
+              <li><strong data-i18n="prob.p6t">Marketing is a second job</strong><span data-i18n="prob.p6s">Guides spend time promoting instead of guiding.</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="answers">
+          <p class="answers__title reveal" data-i18n="sol.title">How Triply answers</p>
+          <div class="answers__grid">
+            <article class="answer reveal">
+              <span class="icon-badge icon-badge--teal"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></span>
+              <h3 data-i18n="sol.a1t">Verification before visibility</h3>
+              <p data-i18n="sol.a1s">Government ID and tour-guide license are reviewed by an administrator. Only approved guides are shown, and only approved trips are bookable.</p>
+            </article>
+            <article class="answer reveal" data-delay="1">
+              <span class="icon-badge icon-badge--gold"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg></span>
+              <h3 data-i18n="sol.a2t">Private or public, your choice</h3>
+              <p data-i18n="sol.a2s">Build a private experience around place, date, time and duration, or book seats on a published trip within its capacity.</p>
+            </article>
+            <article class="answer reveal" data-delay="2">
+              <span class="icon-badge icon-badge--sunset"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg></span>
+              <h3 data-i18n="sol.a3t">Talk first, book second</h3>
+              <p data-i18n="sol.a3s">Chat with an approved guide without a booking, ask what is included, and only then pay in the app.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ WHO IT'S FOR ============ -->
+    <section class="section section--sand" id="audience" aria-labelledby="audience-title">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="aud.eyebrow">Who it is for</span></p>
+          <h2 id="audience-title" class="reveal" data-i18n="aud.title">Three sides of the same trip</h2>
+          <p class="section__lede reveal" data-i18n="aud.lede">Each role gets its own interface, backed by the same Firebase project and data model.</p>
+        </div>
+
+        <div class="audience">
+          <article class="audience__card reveal">
+            <span class="audience__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span>
+            <h3 data-i18n="aud.t1">Tourists</h3>
+            <p data-i18n="aud.d1">Find places, compare approved guides and trips, and keep every booking in one list.</p>
+            <ul class="aud__list">
+              <li data-i18n="aud.b1a">Search and map exploration</li>
+              <li data-i18n="aud.b1b">Chat before booking</li>
+              <li data-i18n="aud.b1c">Private and public trips</li>
+            </ul>
+          </article>
+          <article class="audience__card reveal" data-delay="1">
+            <span class="audience__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span>
+            <h3 data-i18n="aud.t2">Tour guides</h3>
+            <p data-i18n="aud.d2">Present a verified profile, publish trips, and manage bookings and earnings in one dashboard.</p>
+            <ul class="aud__list">
+              <li data-i18n="aud.b2a">ID and license verification</li>
+              <li data-i18n="aud.b2b">Trip publishing and approval</li>
+              <li data-i18n="aud.b2c">Bookings, travelers and earnings</li>
+            </ul>
+          </article>
+          <article class="audience__card reveal" data-delay="2">
+            <span class="audience__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-layout"/></svg></span>
+            <h3 data-i18n="aud.t3">Administrators</h3>
+            <p data-i18n="aud.d3">Run the trust operations that keep the marketplace reliable, from one dashboard.</p>
+            <ul class="aud__list">
+              <li data-i18n="aud.b3a">Guide and trip review queues</li>
+              <li data-i18n="aud.b3b">Post and report moderation</li>
+              <li data-i18n="aud.b3c">Commission and approval settings</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FEATURES ============ -->
+    <section class="section section--white" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="feat.eyebrow">Features</span></p>
+          <h2 id="features-title" class="reveal" data-i18n="feat.title">Everything the trip needs, in one app</h2>
+          <p class="section__lede reveal" data-i18n="feat.lede">Implemented in the current version and grouped by role, from first search to guide earnings.</p>
+        </div>
+
+        <article class="role-block" aria-labelledby="tourist-title">
+          <header class="role-block__head reveal">
+            <span class="role-block__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span>
+            <div>
+              <h3 id="tourist-title" data-i18n="feat.tourist">Tourist experience</h3>
+              <p data-i18n="feat.touristSub">Discover, chat, book and pay — all inside the app.</p>
+            </div>
+            <span class="tag" data-i18n="feat.touristTag">8 core flows</span>
+          </header>
+
+          <div class="feature-grid">
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-search"/></svg></span>
+              <h4 data-i18n="f.t1">Destination discovery and map</h4>
+              <p data-i18n="f.t1s">Browse and search Egyptian destinations, explore places on a map with OpenStreetMap tiles, and open full place details.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></span>
+              <h4 data-i18n="f.t2">Approved guides and trips</h4>
+              <p data-i18n="f.t2s">Only guides approved by an administrator are visible, and only trips that passed review can be booked.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg></span>
+              <h4 data-i18n="f.t3">Private booking</h4>
+              <p data-i18n="f.t3s">Choose place, date, time, travelers and a duration of 2, 4 or 6 hours, or a full day counted as 8 hours.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-users"/></svg></span>
+              <h4 data-i18n="f.t4">Public trips</h4>
+              <p data-i18n="f.t4s">Join a published trip and reserve seats within its capacity. Seats are held in a Firestore transaction so the last seat cannot be booked twice.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-card"/></svg></span>
+              <h4 data-i18n="f.t5">In-app payment in EGP</h4>
+              <p data-i18n="f.t5s">Checkout through Paymob in test mode by Visa card or mobile wallet, with the 5% service fee shown before payment.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-list"/></svg></span>
+              <h4 data-i18n="f.t6">My Trips and cancellation</h4>
+              <p data-i18n="f.t6s">Follow bookings as upcoming, ongoing, completed or cancelled, and cancel a pending or confirmed booking. Seats are released.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg></span>
+              <h4 data-i18n="f.t7">Community posts and stories</h4>
+              <p data-i18n="f.t7s">Share posts with text, images and a location, like other posts, and publish stories that disappear after 24 hours.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg></span>
+              <h4 data-i18n="f.t8">Chat, notifications and safety</h4>
+              <p data-i18n="f.t8s">Real-time text chat with typing indicators, read times and unread counts, in-app notifications, emergency contacts, and message reporting.</p>
+            </article>
+          </div>
+        </article>
+
+        <article class="role-block" id="guides" aria-labelledby="guide-title">
+          <header class="role-block__head reveal">
+            <span class="role-block__icon role-block__icon--gold"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span>
+            <div>
+              <h3 id="guide-title" data-i18n="feat.guide">Guides get a real channel</h3>
+              <p data-i18n="feat.guideSub">A verified profile, a trip catalogue, and the bookings to go with them.</p>
+            </div>
+            <span class="tag" data-i18n="feat.guideTag">6 core flows</span>
+          </header>
+
+          <div class="feature-grid">
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></span>
+              <h4 data-i18n="f.g1">Verification, with resubmission</h4>
+              <p data-i18n="f.g1s">Upload a government ID and tour-guide license, track pending, approved or rejected status with the reason, and resubmit after a rejection.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-list"/></svg></span>
+              <h4 data-i18n="f.g2">A complete trip builder</h4>
+              <p data-i18n="f.g2s">Publish title, location, schedule, price, capacity, languages, itinerary, included items, meeting point, notes and images.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg></span>
+              <h4 data-i18n="f.g3">Review before going live</h4>
+              <p data-i18n="f.g3s">New trips start as pending and appear to tourists after administrator approval. Editing a rejected trip sends it back for review.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-users"/></svg></span>
+              <h4 data-i18n="f.g4">Bookings and travelers</h4>
+              <p data-i18n="f.g4s">See the bookings made on each trip and the travelers travelling with you, filtered by status.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-wallet"/></svg></span>
+              <h4 data-i18n="f.g5">Dashboard and earnings</h4>
+              <p data-i18n="f.g5s">Booking counters and earnings calculated from your bookings. The platform commission is handled on the guide side, separately from the 5% tourist fee.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-chat"/></svg></span>
+              <h4 data-i18n="f.g6">Real-time chat</h4>
+              <p data-i18n="f.g6s">Answer tourists before they book, receive booking and trip-decision notifications, and report abusive messages when needed.</p>
+            </article>
+          </div>
+        </article>
+
+        <article class="role-block" aria-labelledby="admin-title">
+          <header class="role-block__head reveal">
+            <span class="role-block__icon role-block__icon--sunset"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-layout"/></svg></span>
+            <div>
+              <h3 id="admin-title" data-i18n="feat.admin">Administration with real oversight</h3>
+              <p data-i18n="feat.adminSub">Queues, decisions and settings that keep the marketplace trustworthy.</p>
+            </div>
+            <span class="tag" data-i18n="feat.adminTag">5 core flows</span>
+          </header>
+
+          <div class="feature-grid feature-grid--admin">
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-layout"/></svg></span>
+              <h4 data-i18n="f.a1">Live overview</h4>
+              <p data-i18n="f.a1s">Live totals for users, guides, trips and bookings, plus platform earnings calculated from commission.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg></span>
+              <h4 data-i18n="f.a2">Guide review and suspension</h4>
+              <p data-i18n="f.a2s">Open submitted documents, approve or reject with a reason, and suspend a guide when needed. Suspended guides cannot be booked.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-flag"/></svg></span>
+              <h4 data-i18n="f.a3">Trip applications</h4>
+              <p data-i18n="f.a3s">Approve or reject submitted trips on a dedicated page, and cancel any trip from the Trips page.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-users"/></svg></span>
+              <h4 data-i18n="f.a4">Users, bookings and posts</h4>
+              <p data-i18n="f.a4s">Set tourist accounts active or suspended, update any booking status, and remove community posts that break the rules.</p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-gear"/></svg></span>
+              <h4 data-i18n="f.a5">Reports and app settings</h4>
+              <p data-i18n="f.a5s">Resolve or dismiss reported messages with a note, and set the platform commission percentage and approval mode.</p>
+            </article>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ CHAT HIGHLIGHT ============ -->
+    <section class="section section--sand chat-section" id="chat" aria-labelledby="chat-title">
+      <div class="container chat-section__inner">
+        <div class="chat-section__copy">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="chat.eyebrow">Real-time chat</span></p>
+          <h2 id="chat-title" class="reveal" data-i18n="chat.title">Ask before you commit</h2>
+          <p class="section__lede reveal" data-i18n="chat.lede">A conversation does not need a booking. Open a chat with any approved, active guide, ask what is included, and decide afterwards.</p>
+          <ul class="ticks reveal">
+            <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="chat.b1">Messages arrive instantly, with typing indicators and read times.</span></li>
+            <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="chat.b2">Unread counters and an unread-only filter keep the list usable.</span></li>
+            <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="chat.b3">Send text only, and edit or delete your own message within 24 hours.</span></li>
+            <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="chat.b4">Conversations are readable only by the two participants — administrators cannot open private chats.</span></li>
+          </ul>
+          <p class="note reveal" data-i18n="chat.note">Message reporting and administrator review are live. Permanently restricting a conversation after a confirmed violation is still in progress.</p>
+        </div>
+
+        <div class="chat-demo reveal" data-delay="1" role="img" data-i18n-aria="chat.alt" aria-label="Example Triply conversation with an approved guide, showing messages, an edited label and a typing indicator">
+          <div class="chat-demo__top">
+            <span class="chat-demo__avatar" aria-hidden="true">M</span>
+            <div class="chat-demo__who">
+              <strong data-i18n="chat.guideName">Mahmoud</strong>
+              <span data-i18n="chat.guideMeta">Licensed guide · Giza</span>
+            </div>
+            <span class="badge badge--teal"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-shield"/></svg><span data-i18n="chat.approved">Approved</span></span>
+          </div>
+
+          <div class="chat-demo__day" aria-hidden="true" data-i18n="chat.today">Today</div>
+
+          <div class="chat-demo__body">
+            <p class="msg msg--in" data-i18n="chat.m1">Hi Sophie! The sunset slot on Friday is still free.</p>
+            <p class="msg msg--out" data-i18n="chat.m2">Does the price include hotel pickup?</p>
+            <p class="msg msg--in" data-i18n="chat.m3">Yes — pickup from your hotel in Cairo is included.</p>
+            <p class="msg msg--out"><span data-i18n="chat.m4">Perfect, see you at 5 pm.</span><span class="msg__edited" data-i18n="chat.edited">edited</span></p>
+            <div class="chat-demo__typing">
+              <span class="typing" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span data-i18n="chat.typing">Mahmoud is typing…</span>
+            </div>
+          </div>
+
+          <div class="chat-demo__input" aria-hidden="true">
+            <span data-i18n="chat.input">Write a message</span>
+            <span class="chat-demo__send"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
+          </div>
+
+          <div class="chat-demo__tags" aria-hidden="true">
+            <span data-i18n="chat.tag1">Typing</span>
+            <span data-i18n="chat.tag2">Read time</span>
+            <span data-i18n="chat.tag3">Report</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="section section--white" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="how.eyebrow">How it works</span></p>
+          <h2 id="how-title" class="reveal" data-i18n="how.title">Two journeys, four steps each</h2>
+          <p class="section__lede reveal" data-i18n="how.lede">From the first search to a confirmed booking — and from license upload to paid bookings.</p>
+        </div>
+
+        <div class="timelines">
+          <article class="timeline reveal" aria-labelledby="tl-tourist">
+            <header class="timeline__head">
+              <span class="timeline__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-globe"/></svg></span>
+              <div>
+                <h3 id="tl-tourist" data-i18n="how.tourist">For tourists</h3>
+                <p data-i18n="how.touristSub">From discovery to a confirmed trip.</p>
+              </div>
+            </header>
+            <ol class="timeline__list">
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">1</span>
+                <div class="step__body">
+                  <h4 data-i18n="how.t1t">Create your account</h4>
+                  <p data-i18n="how.t1s">Sign up with email and password or Google, and add emergency contacts to your profile.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">2</span>
+                <div class="step__body">
+                  <h4 data-i18n="how.t2t">Explore Egypt</h4>
+                  <p data-i18n="how.t2s">Search destinations, browse the map, and compare approved guides and trips.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">3</span>
+                <div class="step__body">
+                  <h4 data-i18n="how.t3t">Chat, then book</h4>
+                  <p data-i18n="how.t3s">Ask the guide what is included, then configure a private experience or reserve seats on a public trip.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">4</span>
+                <div class="step__body">
+                  <h4 data-i18n="how.t4t">Pay and go</h4>
+                  <p data-i18n="how.t4s">Pay in EGP through Paymob test mode. A booking starts as pending with a 30-minute payment window and confirms when payment succeeds.</p>
+                </div>
+              </li>
+            </ol>
+          </article>
+
+          <article class="timeline reveal" data-delay="1" aria-labelledby="tl-guide">
+            <header class="timeline__head">
+              <span class="timeline__icon timeline__icon--gold"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg></span>
+              <div>
+                <h3 id="tl-guide" data-i18n="how.guide">For guides</h3>
+                <p data-i18n="how.guideSub">From verification to paid bookings.</p>
+              </div>
+            </header>
+            <ol class="timeline__list">
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">1</span>
+                <div class="step__body">
+                  <h4 data-i18n="how.g1t">Register and submit documents</h4>
+                  <p data-i18n="how.g1s">Sign up with your name, phone, license number and languages, then upload your government ID and tour-guide license.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">2</span>
+                <div class="step__body">
+                  <h4 data-i18n="how.g2t">Get verified</h4>
+                  <p data-i18n="how.g2s">An administrator reviews your application. Follow the status, read a rejection reason, and resubmit if needed.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">3</span>
+                <div class="step__body">
+                  <h4 data-i18n="how.g3t">Publish a trip</h4>
+                  <p data-i18n="how.g3s">Add the schedule, price, capacity, itinerary, inclusions and images. Your trip goes live after approval.</p>
+                </div>
+              </li>
+              <li class="step">
+                <span class="step__dot" aria-hidden="true">4</span>
+                <div class="step__body">
+                  <h4 data-i18n="how.g4t">Manage bookings and earnings</h4>
+                  <p data-i18n="how.g4s">See travelers, track earnings, reply to tourists in real time, and get notified about bookings and trip decisions.</p>
+                </div>
+              </li>
+            </ol>
+          </article>
+        </div>
+
+        <p class="note note--center reveal" data-i18n="how.note">Honest detail: in this version a private booking is confirmed when payment succeeds, without guide acceptance or an availability check. Cancelling a paid booking records a refund as owed; automatic refunds and guide payouts are planned.</p>
+      </div>
+    </section>
+
+    <!-- ============ TRUST & SAFETY ============ -->
+    <section class="section section--dark trust" id="trust" aria-labelledby="trust-title">
+      <div class="container trust__inner">
+        <div class="trust__copy">
+          <p class="eyebrow eyebrow--gold reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="trust.eyebrow">Trust and safety</span></p>
+          <h2 id="trust-title" class="reveal" data-i18n="trust.title">Trust is a chain of small checks</h2>
+          <p class="trust__lede reveal" data-i18n="trust.lede">Triply does not ask tourists to take a guide's word for it. Verification, approval and moderation are part of the product, not an afterthought.</p>
+
+          <ul class="trust__list">
+            <li class="reveal">
+              <span class="trust__check"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span>
+              <div><strong data-i18n="trust.i1t">Documents, reviewed by a person</strong><span data-i18n="trust.i1s">Government ID and tour-guide license are uploaded and reviewed by an administrator, who approves or rejects with a reason.</span></div>
+            </li>
+            <li class="reveal" data-delay="1">
+              <span class="trust__check"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span>
+              <div><strong data-i18n="trust.i2t">Only approved is visible</strong><span data-i18n="trust.i2s">Unapproved guides are not shown to tourists, and trips stay hidden until they pass review.</span></div>
+            </li>
+            <li class="reveal" data-delay="2">
+              <span class="trust__check"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span>
+              <div><strong data-i18n="trust.i3t">Private by design</strong><span data-i18n="trust.i3s">Conversations are readable only by their two participants. Administrators cannot open private chats.</span></div>
+            </li>
+            <li class="reveal" data-delay="3">
+              <span class="trust__check"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span>
+              <div><strong data-i18n="trust.i4t">Reporting with reasons</strong><span data-i18n="trust.i4s">Report a message for spam, harassment, inappropriate content or another reason, with an optional note. Reports are reviewed and marked resolved or dismissed.</span></div>
+            </li>
+          </ul>
+
+          <blockquote class="trust__quote reveal">
+            <p data-i18n="trust.quote">“Verification is a trust signal, not a guarantee. Read the trip details and ask questions in chat before you book.”</p>
+            <footer data-i18n="trust.quoteBy">Triply trust model</footer>
+          </blockquote>
+        </div>
+
+        <div class="trust__visual reveal" data-delay="1" aria-hidden="true">
+          <div class="trust__orbit"><span></span><span></span><span></span></div>
+          <div class="trust__badge">
+            <span class="trust__badge-icon"><svg class="icon" focusable="false"><use href="#i-shield"/></svg></span>
+            <strong data-i18n="trust.badge">Approved</strong>
+            <span data-i18n="trust.badgeSub">ID + license reviewed</span>
+          </div>
+          <span class="trust__chip trust__chip--1"><svg class="icon" focusable="false"><use href="#i-check"/></svg><span data-i18n="trust.c1">Approved trips</span></span>
+          <span class="trust__chip trust__chip--2"><svg class="icon" focusable="false"><use href="#i-check"/></svg><span data-i18n="trust.c2">Private chats</span></span>
+          <span class="trust__chip trust__chip--3"><svg class="icon" focusable="false"><use href="#i-check"/></svg><span data-i18n="trust.c3">Stories expire in 24h</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APP SCREENS ============ -->
+    <section class="section section--sand screens" id="screens" aria-labelledby="screens-title">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="screens.eyebrow">Inside the app</span></p>
+          <h2 id="screens-title" class="reveal" data-i18n="screens.title">A calm interface for a busy trip</h2>
+          <p class="section__lede reveal" data-i18n="screens.lede">Discovery, trip details and My Trips are built around one question: what do I need to decide right now?</p>
+        </div>
+
+        <div class="screens__rail">
+          <figure class="screen-card reveal">
+            <div class="phone phone--mini" role="img" data-i18n-aria="mock.alt1" aria-label="Triply discovery screen with a destination map, search field and trip cards">
+              <div class="phone__frame">
+                <span class="phone__notch" aria-hidden="true"></span>
+                <div class="screen screen--mini">
+                  <div class="screen__status" aria-hidden="true"><span>9:41</span><span class="screen__status-icons"><i></i><i></i><i></i></span></div>
+                  <div class="screen__top"><div><p class="screen__kicker" data-i18n="mock.explore">Explore</p><p class="screen__place" data-i18n="mock.sixPlaces">6 places nearby</p></div><span class="screen__avatar" aria-hidden="true">S</span></div>
+                  <div class="screen__search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span data-i18n="mock.searchShort">Search Egypt</span></div>
+                  <div class="map">
+                    <span class="map__road map__road--1"></span>
+                    <span class="map__road map__road--2"></span>
+                    <span class="map__water"></span>
+                    <span class="map__pin map__pin--1"></span>
+                    <span class="map__pin map__pin--2"></span>
+                    <span class="map__pin map__pin--3"></span>
+                    <span class="map__you"></span>
+                  </div>
+                  <div class="screen__list">
+                    <article class="list-card"><span class="list-card__thumb list-card__thumb--gold"></span><div><strong data-i18n="mock.lc1">Pyramids of Giza</strong><span data-i18n="mock.lc1s">Giza · 5 approved guides</span></div></article>
+                    <article class="list-card"><span class="list-card__thumb list-card__thumb--teal"></span><div><strong data-i18n="mock.lc2">Khan el-Khalili</strong><span data-i18n="mock.lc2s">Old Cairo · 3 public trips</span></div></article>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption data-i18n="screens.c1">Discover places and approved guides</figcaption>
+          </figure>
+
+          <figure class="screen-card reveal" data-delay="1">
+            <div class="phone phone--mini" role="img" data-i18n-aria="mock.alt2" aria-label="Triply trip detail screen with schedule, price, inclusions and a booking button">
+              <div class="phone__frame">
+                <span class="phone__notch" aria-hidden="true"></span>
+                <div class="screen screen--mini">
+                  <div class="screen__status" aria-hidden="true"><span>9:41</span><span class="screen__status-icons"><i></i><i></i><i></i></span></div>
+                  <div class="scene scene--tall" aria-hidden="true">
+                    <span class="scene__sun"></span>
+                    <span class="scene__pyr scene__pyr--1"></span>
+                    <span class="scene__pyr scene__pyr--2"></span>
+                    <span class="scene__dune scene__dune--near"></span>
+                  </div>
+                  <div class="screen__sheet">
+                    <span class="pill pill--gold" data-i18n="mock.public">Public trip</span>
+                    <p class="screen__title" data-i18n="mock.tdTitle">Islamic Cairo walking tour</p>
+                    <p class="screen__meta" data-i18n="mock.tdMeta">Sat · 9:00–13:00 · 4 hours</p>
+                    <div class="screen__facts">
+                      <span data-i18n="mock.tdSeats">3 seats left</span>
+                      <span data-i18n="mock.tdLang">English</span>
+                      <span data-i18n="mock.tdGuide">Approved guide</span>
+                    </div>
+                    <p class="screen__includes" data-i18n="mock.tdIncl">Included: entry tickets, water, licensed guide</p>
+                    <div class="screen__pricebar"><strong data-i18n="mock.tdPrice">EGP 840</strong><span data-i18n="mock.tdFee">incl. 5% fee</span></div>
+                    <span class="btn btn--primary btn--block" data-i18n="mock.tdCta">Reserve seats</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption data-i18n="screens.c2">Compare details before booking</figcaption>
+          </figure>
+
+          <figure class="screen-card reveal" data-delay="2">
+            <div class="phone phone--mini" role="img" data-i18n-aria="mock.alt3" aria-label="Triply My Trips screen showing upcoming and completed bookings with status labels">
+              <div class="phone__frame">
+                <span class="phone__notch" aria-hidden="true"></span>
+                <div class="screen screen--mini">
+                  <div class="screen__status" aria-hidden="true"><span>9:41</span><span class="screen__status-icons"><i></i><i></i><i></i></span></div>
+                  <div class="screen__top"><div><p class="screen__kicker" data-i18n="mock.myTrips">My Trips</p><p class="screen__place" data-i18n="mock.myTripsSub">3 bookings</p></div><span class="screen__avatar" aria-hidden="true">S</span></div>
+                  <div class="screen__tabs-row" aria-hidden="true">
+                    <span class="is-active" data-i18n="mock.upcoming">Upcoming</span>
+                    <span data-i18n="mock.ongoing">Ongoing</span>
+                    <span data-i18n="mock.completed">Completed</span>
+                  </div>
+                  <div class="screen__list">
+                    <article class="booking-card">
+                      <span class="booking-card__date" aria-hidden="true"><strong>12</strong><span data-i18n="mock.dec">Dec</span></span>
+                      <div class="booking-card__body">
+                        <strong data-i18n="mock.b1">Giza Pyramids at golden hour</strong>
+                        <span data-i18n="mock.b1s">Private · 4 hours · 2 travelers</span>
+                        <span class="status status--ok" data-i18n="mock.confirmed">Confirmed</span>
+                      </div>
+                    </article>
+                    <article class="booking-card">
+                      <span class="booking-card__date" aria-hidden="true"><strong>14</strong><span data-i18n="mock.dec">Dec</span></span>
+                      <div class="booking-card__body">
+                        <strong data-i18n="mock.b2">Islamic Cairo walking tour</strong>
+                        <span data-i18n="mock.b2s">Public · 2 seats</span>
+                        <span class="status status--pending" data-i18n="mock.pending">Awaiting payment</span>
+                      </div>
+                    </article>
+                    <article class="booking-card booking-card--muted">
+                      <span class="booking-card__date" aria-hidden="true"><strong>02</strong><span data-i18n="mock.nov">Nov</span></span>
+                      <div class="booking-card__body">
+                        <strong data-i18n="mock.b3">Nile felucca at sunset</strong>
+                        <span data-i18n="mock.b3s">Private · 2 hours</span>
+                        <span class="status status--done" data-i18n="mock.complete">Completed</span>
+                      </div>
+                    </article>
+                  </div>
+                  <nav class="screen__tabs" aria-hidden="true"><span class="is-active"></span><span></span><span></span><span></span></nav>
+                </div>
+              </div>
+            </div>
+            <figcaption data-i18n="screens.c3">Every booking in one list</figcaption>
+          </figure>
+        </div>
+
+        <p class="note note--center reveal" data-i18n="screens.note">These previews were drawn for this page so nothing is invented. To use real captures, add your screenshots to assets/screens/ and replace the phone mockups with images.</p>
+      </div>
+    </section>
+
+    <!-- ============ VISION / ROADMAP ============ -->
+    <section class="section section--white roadmap" id="roadmap" aria-labelledby="roadmap-title">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="road.eyebrow">Vision and roadmap</span></p>
+          <h2 id="roadmap-title" class="reveal" data-i18n="road.title">Start with a guide. Grow to the whole trip.</h2>
+          <p class="section__lede reveal" data-i18n="road.lede">The long-term goal is the complete experience in Egypt: from the moment a tourist arrives at the hotel to the last day of the stay.</p>
+        </div>
+
+        <div class="roadmap__grid">
+          <article class="roadmap__card reveal">
+            <header>
+              <span class="roadmap__icon"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg></span>
+              <div>
+                <h3 data-i18n="road.now">Available now</h3>
+                <p data-i18n="road.nowSub">Working in the current version</p>
+              </div>
+            </header>
+            <ul class="roadmap__list">
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="road.n1">Email and Google sign-in for tourists</span></li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="road.n2">Guide verification with resubmission</span></li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="road.n3">Trip publishing with administrator approval</span></li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="road.n4">Private and public bookings</span></li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="road.n5">Paymob test-mode checkout</span></li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="road.n6">Real-time chat, typing and read times</span></li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="road.n7">Community posts and 24-hour stories</span></li>
+              <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="road.n8">Admin dashboard, reports and settings</span></li>
+            </ul>
+          </article>
+
+          <article class="roadmap__card roadmap__card--next reveal" data-delay="1">
+            <header>
+              <span class="roadmap__icon roadmap__icon--gold"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></span>
+              <div>
+                <h3 data-i18n="road.next">Coming soon</h3>
+                <p data-i18n="road.nextSub">Planned or in progress</p>
+              </div>
+            </header>
+            <ul class="roadmap__list roadmap__list--next">
+              <li><span data-i18n="road.f1">Live payments, guide payout and automatic refunds</span><span class="status status--pending" data-i18n="road.planned">Planned</span></li>
+              <li><span data-i18n="road.f2">Automatic push for new posts, trips and messages</span><span class="status status--pending" data-i18n="road.planned">Planned</span></li>
+              <li><span data-i18n="road.f3">Permanent chat restriction after a confirmed report</span><span class="status status--progress" data-i18n="road.inProgress">In progress</span></li>
+              <li><span data-i18n="road.f4">Tourism company accounts</span><span class="status status--pending" data-i18n="road.planned">Planned</span></li>
+              <li><span data-i18n="road.f5">Hotel listing and booking</span><span class="status status--pending" data-i18n="road.planned">Planned</span></li>
+              <li><span data-i18n="road.f6">Reviews and ratings</span><span class="status status--pending" data-i18n="road.planned">Planned</span></li>
+            </ul>
+          </article>
+        </div>
+
+        <p class="note note--center reveal" data-i18n="road.note">There are no reviews or ratings in this version, so this page does not show any star scores. Payments run in test mode, so no real money moves.</p>
+      </div>
+    </section>
+
+    <!-- ============ TECH ============ -->
+    <section class="section section--sand tech" id="tech" aria-labelledby="tech-title">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="tech.eyebrow">Under the hood</span></p>
+          <h2 id="tech-title" class="reveal" data-i18n="tech.title">Flutter on the front, Firebase underneath</h2>
+          <p class="section__lede reveal" data-i18n="tech.lede">One codebase for Android, iOS and web, with Firestore security rules protecting data by role and ownership.</p>
+        </div>
+
+        <div class="tech__grid">
+          <article class="tech__group reveal">
+            <h3 data-i18n="tech.g1">Application</h3>
+            <ul class="chips">
+              <li>Flutter</li><li>Dart</li><li>flutter_bloc · Cubit</li><li>MVVM</li><li>flutter_dotenv</li>
+            </ul>
+          </article>
+          <article class="tech__group reveal" data-delay="1">
+            <h3 data-i18n="tech.g2">Data and identity</h3>
+            <ul class="chips">
+              <li>Firebase Authentication</li><li>Cloud Firestore</li><li>Security rules</li><li>Cloudinary</li><li>Firebase Cloud Messaging</li>
+            </ul>
+          </article>
+          <article class="tech__group reveal" data-delay="2">
+            <h3 data-i18n="tech.g3">Integrations</h3>
+            <ul class="chips">
+              <li>Paymob checkout</li><li>Google Sign-In</li><li>flutter_map</li><li>OpenStreetMap tiles</li><li>dio</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="tech__facts reveal">
+          <div class="tech__fact"><strong data-count="426">426</strong><span data-i18n="tech.f1">Dart files in the app</span></div>
+          <div class="tech__fact"><strong data-count="10">10</strong><span data-i18n="tech.f2">automated test files</span></div>
+          <div class="tech__fact"><strong data-count="11">11</strong><span data-i18n="tech.f3">Firestore collections, plus 3 sub-collections</span></div>
+        </div>
+
+        <p class="note reveal" data-i18n="tech.note">Cloud Functions are deliberately not used because they require Firebase's paid Blaze plan. Business logic runs in the app and is protected by Firestore transactions and security rules.</p>
+      </div>
+    </section>
+
+    <!-- ============ TEAM ============ -->
+    <section class="section section--white team" id="team" aria-labelledby="team-title">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="team.eyebrow">The people behind Triply</span></p>
+          <h2 id="team-title" class="reveal" data-i18n="team.title">Built by a DEPI team</h2>
+          <p class="section__lede reveal" data-i18n="team.lede">An internship project within the Digital Egypt Pioneers Initiative (DEPI) of the Ministry of Communications and Information Technology, delivered with the training partner eYouth.</p>
+        </div>
+
+        <ul class="team__grid">
+          <li class="member reveal">
+            <span class="member__avatar" aria-hidden="true">KG</span>
+            <strong>Khaled Mohamed Yousef Ghazala</strong>
+            <span data-i18n="team.leader">Team Leader</span>
+          </li>
+          <li class="member reveal">
+            <span class="member__avatar" aria-hidden="true">AK</span>
+            <strong>Amr Khaled Mohamed Mohamed</strong>
+            <span data-i18n="team.member">Triply team</span>
+          </li>
+          <li class="member reveal">
+            <span class="member__avatar" aria-hidden="true">AE</span>
+            <strong>Aya Emad Saad Elbaroudy</strong>
+            <span data-i18n="team.member">Triply team</span>
+          </li>
+          <li class="member reveal">
+            <span class="member__avatar" aria-hidden="true">RE</span>
+            <strong>Rawda Mohamed Aboelfath Ellithy</strong>
+            <span data-i18n="team.member">Triply team</span>
+          </li>
+          <li class="member reveal">
+            <span class="member__avatar" aria-hidden="true">SA</span>
+            <strong>Shrouk Atef Abdelhamid Abdelmegid</strong>
+            <span data-i18n="team.designer">UI/UX Designer</span>
+          </li>
+        </ul>
+
+        <div class="mentor reveal">
+          <span class="mentor__avatar" aria-hidden="true">AA</span>
+          <div>
+            <span class="mentor__label" data-i18n="team.instructor">Program instructor</span>
+            <strong>Eng. Ahmed Allam</strong>
+          </div>
+          <div class="mentor__logos" aria-label="Program partners">
+            <span class="partner">DEPI</span>
+            <span class="partner partner--ey">eYouth</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DOWNLOAD ============ -->
+    <section class="section section--sand download" id="download" aria-labelledby="download-title">
+      <div class="container">
+        <div class="section__head section__head--center">
+          <p class="eyebrow reveal"><span class="eyebrow__dot" aria-hidden="true"></span><span data-i18n="dl.eyebrow">Get Triply</span></p>
+          <h2 id="download-title" class="reveal" data-i18n="dl.title">Take Triply with you</h2>
+          <p class="section__lede reveal" data-i18n="dl.lede">Install the Android build from GitHub releases, or open the repository and read how it was built.</p>
+        </div>
+
+        <div class="download__stack">
+          <article class="dl-card dl-card--primary reveal">
+            <div class="dl-card__body">
+              <span class="dl-card__kicker"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-phone"/></svg><span data-i18n="dl.k1">Android build</span></span>
+              <h3 data-i18n="dl.apkTitle">Install the Triply app</h3>
+              <p data-i18n="dl.apkText">Download the latest APK from the project's GitHub releases. Everything runs on Firebase; payments inside the app use Paymob in test mode, so no real money moves.</p>
+              <a class="btn btn--gold btn--lg" id="apk-link" href="https://github.com/SWE-khaled/triply_app/releases/latest" target="_blank" rel="noopener">
+                <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+                <span data-i18n="dl.apkCta">Download the APK</span>
+              </a>
+              <p class="dl-card__fine" data-i18n="dl.apkFine">Android · latest release · test-mode payments</p>
+            </div>
+            <div class="dl-card__art" aria-hidden="true">
+              <span class="dl-card__orb"></span>
+              <span class="dl-card__orb dl-card__orb--2"></span>
+              <div class="dl-card__phone">
+                <span class="dl-card__screen"><span class="dl-card__pin"></span></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="dl-card dl-card--secondary reveal" data-delay="1">
+            <div class="dl-card__body">
+              <span class="dl-card__kicker"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-code"/></svg><span data-i18n="dl.k2">Source code</span></span>
+              <h3 data-i18n="dl.codeTitle">Read how it is built</h3>
+              <p data-i18n="dl.codeText">Flutter and Dart, Cubit with MVVM, Firestore security rules, Cloudinary uploads, Paymob checkout and automated tests — the full repository is public.</p>
+              <div class="dl-card__actions">
+                <a class="btn btn--primary btn--lg" href="https://github.com/SWE-khaled/triply_app" target="_blank" rel="noopener">
+                  <svg class="btn__icon" aria-hidden="true" focusable="false"><use href="#i-code"/></svg>
+                  <span data-i18n="dl.codeCta">View on GitHub</span>
+                </a>
+                <a class="btn btn--ghost btn--lg" href="https://www.figma.com/design/nJj3suP12hLJmDg4kbanaO/Design-System?node-id=13-2&amp;t=TmJwWI19FxXDnOmw-1" target="_blank" rel="noopener">
+                  <span data-i18n="dl.figma">Design system</span>
+                </a>
+              </div>
+              <p class="dl-card__fine" data-i18n="dl.codeFine">Public repository · Figma design source available</p>
+            </div>
+            <div class="dl-card__art dl-card__art--code" aria-hidden="true">
+              <span class="code-line"></span><span class="code-line"></span><span class="code-line"></span><span class="code-line"></span><span class="code-line"></span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__top">
+        <div class="site-footer__brand">
+          <a class="brand brand--footer" href="#top" aria-label="Triply — back to top">
+            <img class="brand__logo" src="assets/logo.png" width="362" height="229" alt="Triply logo" loading="lazy" decoding="async">
+          </a>
+          <p data-i18n="foot.tag">An Egypt-first marketplace for tourists, local guides and the administrators who keep it trustworthy.</p>
+          <span class="site-footer__made"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg><span data-i18n="foot.made">Made in Egypt</span></span>
+        </div>
+
+        <nav class="site-footer__nav" aria-label="Footer">
+          <div>
+            <h2 class="site-footer__title" data-i18n="foot.explore">Explore</h2>
+            <ul>
+              <li><a href="#features" data-i18n="nav.features">Features</a></li>
+              <li><a href="#how" data-i18n="nav.how">How it works</a></li>
+              <li><a href="#trust" data-i18n="foot.trust">Trust and safety</a></li>
+              <li><a href="#roadmap" data-i18n="foot.roadmap">Roadmap</a></li>
+              <li><a href="#download" data-i18n="foot.get">Get the app</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 class="site-footer__title" data-i18n="foot.project">Project</h2>
+            <ul>
+              <li><a href="https://github.com/SWE-khaled/triply_app" target="_blank" rel="noopener">GitHub</a></li>
+              <li><a href="https://github.com/SWE-khaled/triply_app/releases/latest" target="_blank" rel="noopener" data-i18n="foot.releases">Latest release</a></li>
+              <li><a href="https://www.figma.com/design/nJj3suP12hLJmDg4kbanaO/Design-System?node-id=13-2&amp;t=TmJwWI19FxXDnOmw-1" target="_blank" rel="noopener" data-i18n="foot.figma">Figma design system</a></li>
+              <li><a href="#team" data-i18n="foot.team">Team</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>© <span id="year">2026</span> Triply. <span data-i18n="foot.rights">All rights reserved.</span></p>
+        <p class="site-footer__fine" data-i18n="foot.fine">A DEPI internship project delivered with eYouth. Payments run in Paymob test mode.</p>
+        <a class="site-footer__top-link" href="#top"><span data-i18n="foot.top">Back to top</span><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </footer>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
