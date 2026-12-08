@@ -28,9 +28,10 @@
   <meta name="twitter:description" content="Verified local guides, private and public trips, chat before booking, and payment in EGP. An Egypt-first travel marketplace built with Flutter and Firebase.">
   <meta name="twitter:image" content="https://swe-khaled.github.io/triply_app/assets/og-image.png">
 
-  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="icon" href="favicon.ico?v=2" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=2">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -68,7 +69,7 @@
   <header class="site-header" id="top">
     <div class="container site-header__inner">
       <a class="brand" href="#top" aria-label="Triply — home">
-        <img class="brand__logo" src="assets/logo.png" width="362" height="229" alt="Triply logo" fetchpriority="high">
+        <img class="brand__logo" src="assets/logo.png" width="617" height="204" alt="Triply logo" fetchpriority="high">
       </a>
 
       <nav class="nav" id="site-nav" aria-label="Primary">
@@ -731,26 +732,14 @@
 
         <div class="screens__rail">
           <figure class="screen-card reveal">
-            <div class="phone phone--mini" role="img" data-i18n-aria="mock.alt1" aria-label="Triply discovery screen with a destination map, search field and trip cards">
+            <div class="phone phone--mini">
               <div class="phone__frame">
                 <span class="phone__notch" aria-hidden="true"></span>
-                <div class="screen screen--mini">
-                  <div class="screen__status" aria-hidden="true"><span>9:41</span><span class="screen__status-icons"><i></i><i></i><i></i></span></div>
-                  <div class="screen__top"><div><p class="screen__kicker" data-i18n="mock.explore">Explore</p><p class="screen__place" data-i18n="mock.sixPlaces">6 places nearby</p></div><span class="screen__avatar" aria-hidden="true">S</span></div>
-                  <div class="screen__search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><span data-i18n="mock.searchShort">Search Egypt</span></div>
-                  <div class="map">
-                    <span class="map__road map__road--1"></span>
-                    <span class="map__road map__road--2"></span>
-                    <span class="map__water"></span>
-                    <span class="map__pin map__pin--1"></span>
-                    <span class="map__pin map__pin--2"></span>
-                    <span class="map__pin map__pin--3"></span>
-                    <span class="map__you"></span>
-                  </div>
-                  <div class="screen__list">
-                    <article class="list-card"><span class="list-card__thumb list-card__thumb--gold"></span><div><strong data-i18n="mock.lc1">Pyramids of Giza</strong><span data-i18n="mock.lc1s">Giza · 5 approved guides</span></div></article>
-                    <article class="list-card"><span class="list-card__thumb list-card__thumb--teal"></span><div><strong data-i18n="mock.lc2">Khan el-Khalili</strong><span data-i18n="mock.lc2s">Old Cairo · 3 public trips</span></div></article>
-                  </div>
+                <div class="screen screen--mini screen--photo">
+                  <picture>
+                    <source srcset="assets/screens/screen-1.webp" type="image/webp">
+                    <img class="screen__img" src="assets/screens/screen-1.jpeg" width="800" height="1759" loading="lazy" decoding="async" alt="Triply home screen showing destinations and verified local guides in Egypt" data-i18n-alt="screens.alt1">
+                  </picture>
                 </div>
               </div>
             </div>
@@ -758,30 +747,14 @@
           </figure>
 
           <figure class="screen-card reveal" data-delay="1">
-            <div class="phone phone--mini" role="img" data-i18n-aria="mock.alt2" aria-label="Triply trip detail screen with schedule, price, inclusions and a booking button">
+            <div class="phone phone--mini">
               <div class="phone__frame">
                 <span class="phone__notch" aria-hidden="true"></span>
-                <div class="screen screen--mini">
-                  <div class="screen__status" aria-hidden="true"><span>9:41</span><span class="screen__status-icons"><i></i><i></i><i></i></span></div>
-                  <div class="scene scene--tall" aria-hidden="true">
-                    <span class="scene__sun"></span>
-                    <span class="scene__pyr scene__pyr--1"></span>
-                    <span class="scene__pyr scene__pyr--2"></span>
-                    <span class="scene__dune scene__dune--near"></span>
-                  </div>
-                  <div class="screen__sheet">
-                    <span class="pill pill--gold" data-i18n="mock.public">Public trip</span>
-                    <p class="screen__title" data-i18n="mock.tdTitle">Islamic Cairo walking tour</p>
-                    <p class="screen__meta" data-i18n="mock.tdMeta">Sat · 9:00–13:00 · 4 hours</p>
-                    <div class="screen__facts">
-                      <span data-i18n="mock.tdSeats">3 seats left</span>
-                      <span data-i18n="mock.tdLang">English</span>
-                      <span data-i18n="mock.tdGuide">Approved guide</span>
-                    </div>
-                    <p class="screen__includes" data-i18n="mock.tdIncl">Included: entry tickets, water, licensed guide</p>
-                    <div class="screen__pricebar"><strong data-i18n="mock.tdPrice">EGP 840</strong><span data-i18n="mock.tdFee">incl. 5% fee</span></div>
-                    <span class="btn btn--primary btn--block" data-i18n="mock.tdCta">Reserve seats</span>
-                  </div>
+                <div class="screen screen--mini screen--photo">
+                  <picture>
+                    <source srcset="assets/screens/screen-2.webp" type="image/webp">
+                    <img class="screen__img" src="assets/screens/screen-2.jpeg" width="800" height="1759" loading="lazy" decoding="async" alt="Triply trip details screen showing schedule, price, and booking options" data-i18n-alt="screens.alt2">
+                  </picture>
                 </div>
               </div>
             </div>
@@ -789,53 +762,20 @@
           </figure>
 
           <figure class="screen-card reveal" data-delay="2">
-            <div class="phone phone--mini" role="img" data-i18n-aria="mock.alt3" aria-label="Triply My Trips screen showing upcoming and completed bookings with status labels">
+            <div class="phone phone--mini">
               <div class="phone__frame">
                 <span class="phone__notch" aria-hidden="true"></span>
-                <div class="screen screen--mini">
-                  <div class="screen__status" aria-hidden="true"><span>9:41</span><span class="screen__status-icons"><i></i><i></i><i></i></span></div>
-                  <div class="screen__top"><div><p class="screen__kicker" data-i18n="mock.myTrips">My Trips</p><p class="screen__place" data-i18n="mock.myTripsSub">3 bookings</p></div><span class="screen__avatar" aria-hidden="true">S</span></div>
-                  <div class="screen__tabs-row" aria-hidden="true">
-                    <span class="is-active" data-i18n="mock.upcoming">Upcoming</span>
-                    <span data-i18n="mock.ongoing">Ongoing</span>
-                    <span data-i18n="mock.completed">Completed</span>
-                  </div>
-                  <div class="screen__list">
-                    <article class="booking-card">
-                      <span class="booking-card__date" aria-hidden="true"><strong>12</strong><span data-i18n="mock.dec">Dec</span></span>
-                      <div class="booking-card__body">
-                        <strong data-i18n="mock.b1">Giza Pyramids at golden hour</strong>
-                        <span data-i18n="mock.b1s">Private · 4 hours · 2 travelers</span>
-                        <span class="status status--ok" data-i18n="mock.confirmed">Confirmed</span>
-                      </div>
-                    </article>
-                    <article class="booking-card">
-                      <span class="booking-card__date" aria-hidden="true"><strong>14</strong><span data-i18n="mock.dec">Dec</span></span>
-                      <div class="booking-card__body">
-                        <strong data-i18n="mock.b2">Islamic Cairo walking tour</strong>
-                        <span data-i18n="mock.b2s">Public · 2 seats</span>
-                        <span class="status status--pending" data-i18n="mock.pending">Awaiting payment</span>
-                      </div>
-                    </article>
-                    <article class="booking-card booking-card--muted">
-                      <span class="booking-card__date" aria-hidden="true"><strong>02</strong><span data-i18n="mock.nov">Nov</span></span>
-                      <div class="booking-card__body">
-                        <strong data-i18n="mock.b3">Nile felucca at sunset</strong>
-                        <span data-i18n="mock.b3s">Private · 2 hours</span>
-                        <span class="status status--done" data-i18n="mock.complete">Completed</span>
-                      </div>
-                    </article>
-                  </div>
-                  <nav class="screen__tabs" aria-hidden="true"><span class="is-active"></span><span></span><span></span><span></span></nav>
+                <div class="screen screen--mini screen--photo">
+                  <picture>
+                    <source srcset="assets/screens/screen-3.webp" type="image/webp">
+                    <img class="screen__img" src="assets/screens/screen-3.jpeg" width="800" height="1759" loading="lazy" decoding="async" alt="Triply My Trips screen showing booked trips and their status" data-i18n-alt="screens.alt3">
+                  </picture>
                 </div>
               </div>
             </div>
             <figcaption data-i18n="screens.c3">Every booking in one list</figcaption>
           </figure>
-        </div>
-
-        <p class="note note--center reveal" data-i18n="screens.note">These previews were drawn for this page so nothing is invented. To use real captures, add your screenshots to assets/screens/ and replace the phone mockups with images.</p>
-      </div>
+        </div>      </div>
     </section>
 
     <!-- ============ VISION / ROADMAP ============ -->
@@ -927,7 +867,6 @@
           <div class="tech__fact"><strong data-count="11">11</strong><span data-i18n="tech.f3">Firestore collections, plus 3 sub-collections</span></div>
         </div>
 
-        <p class="note reveal" data-i18n="tech.note">Cloud Functions are deliberately not used because they require Firebase's paid Blaze plan. Business logic runs in the app and is protected by Firestore transactions and security rules.</p>
       </div>
     </section>
 
@@ -1043,7 +982,7 @@
       <div class="site-footer__top">
         <div class="site-footer__brand">
           <a class="brand brand--footer" href="#top" aria-label="Triply — back to top">
-            <img class="brand__logo" src="assets/logo.png" width="362" height="229" alt="Triply logo" loading="lazy" decoding="async">
+            <img class="brand__logo" src="assets/logo.png" width="617" height="204" alt="Triply logo" loading="lazy" decoding="async">
           </a>
           <p data-i18n="foot.tag">An Egypt-first marketplace for tourists, local guides and the administrators who keep it trustworthy.</p>
           <span class="site-footer__made"><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-pin"/></svg><span data-i18n="foot.made">Made in Egypt</span></span>

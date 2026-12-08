@@ -317,10 +317,9 @@ const TXT = {
   "screens.c1": ["Discover places and approved guides", "اكتشف الأماكن والمرشدين المعتمدين"],
   "screens.c2": ["Compare details before booking", "قارن التفاصيل قبل الحجز"],
   "screens.c3": ["Every booking in one list", "كل حجز في قائمة واحدة"],
-  "screens.note": [
-    "These previews were drawn for this page so nothing is invented. To use real captures, add your screenshots to assets/screens/ and replace the phone mockups with images.",
-    "هذه المعاينات رُسمت لهذه الصفحة حتى لا نختلق شيئاً. لاستخدام لقطات حقيقية، أضف صورك إلى assets/screens/ واستبدل أشكال الهاتف بصور."
-  ],
+  "screens.alt1": ["Triply home screen showing destinations and verified local guides in Egypt", "الشاشة الرئيسية في تريبلي تعرض الوجهات والمرشدين المحليين الموثّقين في مصر"],
+  "screens.alt2": ["Triply trip details screen showing schedule, price, and booking options", "شاشة تفاصيل الرحلة في تريبلي تعرض الموعد والسعر وخيارات الحجز"],
+  "screens.alt3": ["Triply My Trips screen showing booked trips and their status", "شاشة رحلاتي في تريبلي تعرض الرحلات المحجوزة وحالتها"],
   "road.eyebrow": ["Vision and roadmap", "الرؤية وخارطة الطريق"],
   "road.title": ["Start with a guide. Grow to the whole trip.", "ابدأ بمرشد. ثم ارتقِ إلى الرحلة كاملة."],
   "road.lede": ["The long-term goal is the complete experience in Egypt: from the moment a tourist arrives at the hotel to the last day of the stay.", "الهدف بعيد المدى هو التجربة الكاملة في مصر: من لحظة وصول السائح إلى الفندق حتى آخر يوم في رحلته."],
@@ -355,8 +354,6 @@ const TXT = {
   "tech.f1": ["Dart files in the app", "ملف Dart في التطبيق"],
   "tech.f2": ["automated test files", "ملفات اختبار آلية"],
   "tech.f3": ["Firestore collections, plus 3 sub-collections", "مجموعات Firestore، إضافة إلى 3 مجموعات فرعية"],
-  "tech.note": ["Cloud Functions are deliberately not used because they require Firebase's paid Blaze plan. Business logic runs in the app and is protected by Firestore transactions and security rules.", "لا تُستخدم Cloud Functions عمداً لأنها تتطلب خطة Firebase المدفوعة Blaze. منطق العمل يعمل داخل التطبيق ومحمي بمعاملات Firestore وقواعد الأمان."],
-
   "team.eyebrow": ["The people behind Triply", "من يقف خلف تريبلي"],
   "team.title": ["Built by a DEPI team", "بُني بواسطة فريق DEPI"],
   "team.lede": ["An internship project within the Digital Egypt Pioneers Initiative (DEPI) of the Ministry of Communications and Information Technology, delivered with the training partner eYouth.", "مشروع تدريبي ضمن مبادرة رواد مصر الرقمية (DEPI) بوزارة الاتصالات وتكنولوجيا المعلومات، بالتعاون مع الشريك التدريبي eYouth."],
@@ -436,6 +433,11 @@ function applyLanguage(next, persist) {
   doc.querySelectorAll("[data-i18n-aria]").forEach((el) => {
     const pair = TXT[el.dataset.i18nAria];
     if (pair) el.setAttribute("aria-label", pair[lang === "ar" ? 1 : 0]);
+  });
+
+  doc.querySelectorAll("[data-i18n-alt]").forEach((el) => {
+    const pair = TXT[el.dataset.i18nAlt];
+    if (pair) el.setAttribute("alt", pair[lang === "ar" ? 1 : 0]);
   });
 
   doc.title = copy("meta.title");
