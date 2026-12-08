@@ -25,6 +25,8 @@ const TXT = {
   "a11y.skip": ["Skip to content", "انتقل إلى المحتوى"],
   "a11y.menu": ["Menu", "القائمة"],
   "a11y.langSwitch": ["Switch to Arabic", "التبديل إلى الإنجليزية"],
+  "a11y.themeDark": ["Switch to dark mode", "التبديل إلى الوضع الداكن"],
+  "a11y.themeLight": ["Switch to light mode", "التبديل إلى الوضع الفاتح"],
 
   "nav.features": ["Features", "المزايا"],
   "nav.how": ["How it works", "كيف يعمل"],
@@ -446,6 +448,7 @@ function applyLanguage(next, persist) {
 
   if (langLabel) langLabel.textContent = lang === "ar" ? "English" : "العربية";
   if (langToggle) langToggle.lang = lang === "ar" ? "en" : "ar";
+  refreshThemeLabel();
 
   if (persist) {
     try {
@@ -454,6 +457,51 @@ function applyLanguage(next, persist) {
       /* Storage can be blocked in private modes; the toggle still works. */
     }
   }
+}
+
+/* --------------------------------------------------------------------------
+   Light / dark theme: the first value is set by a tiny script in <head>.
+   -------------------------------------------------------------------------- */
+const THEME_KEY = "triply:theme";
+const themeToggle = doc.getElementById("theme-toggle");
+
+function currentTheme() {
+  return root.getAttribute("data-theme") === "dark" ? "dark" : "light";
+}
+
+function refreshThemeLabel() {
+  if (!themeToggle) return;
+  const dark = currentTheme() === "dark";
+  themeToggle.setAttribute("aria-pressed", String(dark));
+  themeToggle.setAttribute("aria-label", copy(dark ? "a11y.themeLight" : "a11y.themeDark"));
+}
+
+function applyTheme(next, persist) {
+  const theme = next === "dark" ? "dark" : "light";
+  root.setAttribute("data-theme", theme);
+  doc.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    meta.removeAttribute("media");
+    meta.setAttribute("content", theme === "dark" ? "#0B252C" : "#0E5261");
+  });
+  refreshThemeLabel();
+  if (persist) {
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch (error) {
+      /* Storage can be blocked in private modes; the toggle still works. */
+    }
+  }
+}
+
+if (themeToggle) {
+  themeToggle.addEventListener("click", () => {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduce) {
+      root.classList.add("theme-anim");
+      window.setTimeout(() => root.classList.remove("theme-anim"), 350);
+    }
+    applyTheme(currentTheme() === "dark" ? "light" : "dark", true);
+  });
 }
 
 let savedLang = "en";

@@ -3,8 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0E5261">
-  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0E5261" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B252C" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    /* Set the theme before first paint so there is no flash of the wrong colours. */
+    (function () {
+      var t = "light";
+      try {
+        var s = localStorage.getItem("triply:theme");
+        t = (s === "light" || s === "dark") ? s : (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
 
   <title>Triply — Egypt travel marketplace with verified local guides</title>
   <meta name="description" content="Triply connects tourists with administrator-verified tour guides across Egypt. Discover places, chat before booking, book private or public trips, and pay in EGP. Built with Flutter and Firebase.">
@@ -84,6 +96,10 @@
       </nav>
 
       <div class="site-header__actions">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"/></svg>
+        </button>
         <button class="lang" id="lang-toggle" type="button" lang="ar" aria-label="Switch to Arabic" data-i18n-aria="a11y.langSwitch">
           <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.3 3.6 8.5S14.4 18.1 12 20.5C9.6 18.1 8.4 15.2 8.4 12S9.6 5.9 12 3.5Z"/></svg>
           <span id="lang-label">العربية</span>
@@ -539,7 +555,6 @@
             <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="chat.b3">Send text only, and edit or delete your own message within 24 hours.</span></li>
             <li><svg class="icon" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span data-i18n="chat.b4">Conversations are readable only by the two participants — administrators cannot open private chats.</span></li>
           </ul>
-          <p class="note reveal" data-i18n="chat.note">Message reporting and administrator review are live. Permanently restricting a conversation after a confirmed violation is still in progress.</p>
         </div>
 
         <div class="chat-demo reveal" data-delay="1" role="img" data-i18n-aria="chat.alt" aria-label="Example Triply conversation with an approved guide, showing messages, an edited label and a typing indicator">
@@ -670,7 +685,6 @@
           </article>
         </div>
 
-        <p class="note note--center reveal" data-i18n="how.note">Honest detail: in this version a private booking is confirmed when payment succeeds, without guide acceptance or an availability check. Cancelling a paid booking records a refund as owed; automatic refunds and guide payouts are planned.</p>
       </div>
     </section>
 
@@ -827,7 +841,6 @@
           </article>
         </div>
 
-        <p class="note note--center reveal" data-i18n="road.note">There are no reviews or ratings in this version, so this page does not show any star scores. Payments run in test mode, so no real money moves.</p>
       </div>
     </section>
 
