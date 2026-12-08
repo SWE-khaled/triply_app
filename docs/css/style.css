@@ -1818,46 +1818,70 @@ html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
 html[data-theme="dark"] {
   color-scheme: dark;
   --brand-sand: #0B252C;
-  --neutral-white: #12353E;
-  --sand-soft: #0F2F37;
+  --neutral-white: #123A43;
+  --sand-soft: #10333C;
   --sand-deep: #0D2A31;
-  --ink: #F2EBDA;
-  --ink-soft: #B7CDCB;
-  --ink-faint: #9AB4B2;
-  --heading: #8FD6CF;
-  --teal-ink: #8FD6CF;
-  --gold-ink: #E7CB88;
-  --sunset-ink: #F2A682;
-  --teal-tint: rgba(77, 167, 160, .18);
-  --gold-tint: rgba(216, 182, 106, .16);
-  --sunset-tint: rgba(224, 122, 79, .18);
-  --line: rgba(247, 240, 223, .12);
-  --line-strong: rgba(247, 240, 223, .26);
-  --header-bg: rgba(11, 37, 44, .82);
+  --ink: #F7F3E8;
+  --ink-soft: #D7E7E4;
+  --ink-faint: #BFD5D2;
+  --heading: #A8EAE3;
+  --teal-ink: #A8EAE3;
+  --gold-ink: #F2D98F;
+  --sunset-ink: #FFB894;
+  --teal-tint: rgba(77, 167, 160, .2);
+  --gold-tint: rgba(216, 182, 106, .18);
+  --sunset-tint: rgba(224, 122, 79, .2);
+  --line: rgba(247, 240, 223, .16);
+  --line-strong: rgba(247, 240, 223, .32);
+  --header-bg: rgba(11, 37, 44, .86);
   --header-bg-open: rgba(11, 37, 44, .97);
-  --glass: rgba(255, 255, 255, .06);
-  --glass-strong: rgba(18, 53, 62, .96);
-  --shadow-sm: 0 2px 10px rgba(0, 0, 0, .3);
+  --glass: rgba(255, 255, 255, .08);
+  --glass-strong: rgba(18, 58, 67, .96);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, .32);
   --shadow-md: 0 18px 40px -24px rgba(0, 0, 0, .65);
   --shadow-lg: 0 40px 80px -40px rgba(0, 0, 0, .75);
 }
 html[data-theme="dark"] .site-footer {
   --f-bg: #071E24;
-  --f-ink: #F2EBDA;
-  --f-soft: #B7CDCB;
-  --f-title: #D8B66A;
-  --f-line: rgba(247, 240, 223, .14);
-  --f-hover: #fff;
+  --f-ink: #F7F3E8;
+  --f-soft: #D7E7E4;
+  --f-title: #F2D98F;
+  --f-line: rgba(247, 240, 223, .18);
+  --f-hover: #FFFFFF;
 }
 html[data-theme="dark"] .btn--primary { background: #1B7F89; }
 html[data-theme="dark"] .btn--primary:hover { background: #22909A; }
 html[data-theme="dark"] .btn--ghost:hover { background: rgba(255, 255, 255, .08); }
-html[data-theme="dark"] .status--done { background: rgba(255, 255, 255, .1); color: var(--ink-soft); }
-html[data-theme="dark"] .feature { background: linear-gradient(180deg, #14383F, #12353E); }
+html[data-theme="dark"] .status--done { background: rgba(255, 255, 255, .12); color: #EEF7F5; }
+html[data-theme="dark"] .note { color: var(--ink); background: rgba(77, 167, 160, .12); }
+html[data-theme="dark"] .mock__bar,
+html[data-theme="dark"] .mock__search,
+html[data-theme="dark"] .mock__row { border-color: rgba(247,240,223,.18); }
+html[data-theme="dark"] .hero__chip,
+html[data-theme="dark"] .chip { color: var(--ink); }
+html[data-theme="dark"] .feature { background: linear-gradient(180deg, #163D45, #123A43); }
+html[data-theme="dark"] .mock__body,
+html[data-theme="dark"] .mock__cap,
+html[data-theme="dark"] .mock__label { color: var(--ink); }
+html[data-theme="dark"] .mock__muted,
+html[data-theme="dark"] .step p,
+html[data-theme="dark"] .feat-card p,
+html[data-theme="dark"] .section__lede,
+html[data-theme="dark"] .dl-card__text,
+html[data-theme="dark"] .dl-card__fine { color: var(--ink-soft); }
+html[data-theme="dark"] .eyebrow { color: var(--gold-ink); }
 html[data-theme="dark"] .trust__chip { background: rgba(247, 240, 223, .97); --ink: #0A3F4B; --heading: #0E5261; --teal-ink: #0b5a55; }
 html[data-theme="dark"] .blob { opacity: .5; }
-/* Logo has dark lettering: render it as a single light colour on dark backgrounds */
-html[data-theme="dark"] .brand__logo { filter: brightness(0) invert(.95); }
+/* Dark mode: keep logo fully transparent (no chip/background) */
+html[data-theme="dark"] .brand__logo,
+html[data-theme="dark"] .brand--footer .brand__logo {
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+  filter: none;
+}
 /* Phone mock-ups keep a light app UI in both themes */
 html[data-theme="dark"] .phone,
 html[data-theme="dark"] .dl-card__phone {
@@ -2064,3 +2088,22 @@ html[dir="rtl"] .site-footer__top-link .icon { transform: rotate(-90deg) scaleX(
 .dl-card--primary :focus-visible,
 .site-footer :focus-visible,
 .trust :focus-visible { outline-color: var(--brand-sand-gold); }
+
+/* React-Bits-inspired spotlight hover (JS sets --spot-x/y) */
+.spotlight-card { position: relative; isolation: isolate; }
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, 30%), rgba(216, 182, 106, .18), transparent 55%);
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+.spotlight-card:hover::after { opacity: 1; }
+.spotlight-card > * { position: relative; z-index: 1; }
+html[data-theme="dark"] .spotlight-card::after {
+  background: radial-gradient(220px circle at var(--spot-x, 50%) var(--spot-y, 30%), rgba(143, 214, 207, .14), transparent 58%);
+}

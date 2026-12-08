@@ -804,6 +804,44 @@ doc.addEventListener("click", (event) => {
 });
 
 /* --------------------------------------------------------------------------
+   Motion enhancements (native scroll) + React-Bits-inspired spotlight
+   -------------------------------------------------------------------------- */
+function initGsapEnhancements() {
+  if (!motionOK() || !window.gsap) return;
+  try {
+    const g = window.gsap;
+    const heroBits = [".hero__eyebrow", ".hero__title", ".hero__lede", ".hero__actions", ".hero__chips", ".hero__stats"];
+    const heroEls = heroBits.map((sel) => doc.querySelector(sel)).filter(Boolean);
+    if (heroEls.length) {
+      g.from(heroEls, { opacity: 0, y: 20, duration: 0.7, ease: "power2.out", stagger: 0.07, clearProps: "opacity,transform" });
+    }
+    const heroVisual = doc.querySelector(".hero__visual");
+    if (heroVisual) {
+      g.from(heroVisual, { opacity: 0, y: 24, duration: 0.8, ease: "power2.out", delay: 0.1, clearProps: "opacity,transform" });
+    }
+  } catch (_) {
+    /* keep native animations */
+  }
+}
+
+// React-Bits-inspired spotlight interaction (vanilla, lightweight)
+function initSpotlights() {
+  if (!finePointer.matches || !motionOK()) return;
+  const selector = ".feature, .role-card, .screen-card, .roadmap__card, .dl-card, .step, .team-card, .trust__panel, .price-card";
+  doc.querySelectorAll(selector).forEach((card) => {
+    card.classList.add("spotlight-card");
+    card.addEventListener("pointermove", (event) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--spot-x", ((event.clientX - r.left) / r.width) * 100 + "%");
+      card.style.setProperty("--spot-y", ((event.clientY - r.top) / r.height) * 100 + "%");
+    }, { passive: true });
+  });
+}
+
+initGsapEnhancements();
+initSpotlights();
+
+/* --------------------------------------------------------------------------
    Small housekeeping
    -------------------------------------------------------------------------- */
 const yearEl = doc.getElementById("year");
