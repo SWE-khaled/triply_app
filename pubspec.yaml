@@ -20,7 +20,6 @@ dependencies:
   # Firebase & Auth
   firebase_core: ^3.6.0
   firebase_auth: ^5.3.1
-  firebase_storage: ^12.3.0
   cloud_firestore: ^5.6.12
   google_sign_in: ^6.2.1
 
@@ -37,21 +36,16 @@ dependencies:
   # UI
   google_fonts: ^6.3.2
   flutter_svg: ^2.3.0
-  lucide_icons_flutter: ^3.0.0
-  iconsax_flutter: ^1.0.0
-  pdf: ^3.13.1
   dropdown_search: 6.0.2
   intl_phone_field: ^3.2.0
 
   # Payments
   dio: ^5.11.1
   webview_flutter: ^4.14.1
-  pay_with_paymob: ^1.4.0
   shared_preferences: ^2.5.6
   shimmer: ^4.0.0
   firebase_messaging: ^15.2.10
   flutter_local_notifications: ^23.0.2
-  flutter_intl_phone_field: ^1.0.0
   cached_network_image: 4.0.3
   flutter_cache_manager: ^3.5.0
 

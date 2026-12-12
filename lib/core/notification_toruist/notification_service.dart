@@ -13,17 +13,12 @@ import '../utils/active_chat_tracker.dart';
 import 'notification_constants.dart';
 import 'notification_target.dart';
 
-// لازم تكون دالة top-level (برّه أي class)
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   debugPrint('Background message: ${message.messageId}');
 }
 
-/// One place for FCM + local notifications + the Firestore-backed in-app list.
-///
-/// `main.dart` keeps calling `NotificationService().initFCM()`; the factory
-/// below makes that a singleton so repeated calls can never create duplicate
-/// listeners.
+
 class NotificationService {
   NotificationService._();
 
@@ -36,7 +31,6 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // نفس الـ ID ده تكتبه في Android Notification Channel في الـ Console
   static const _channel = AndroidNotificationChannel(
     NotificationConstants.channelId,
     NotificationConstants.channelName,
@@ -56,9 +50,7 @@ class NotificationService {
   String? _boundToken;
   int _nextNotificationId = 1;
 
-  /// In-memory ids already shown in this session. Derived streams can emit the
-  /// same event twice on a reconnect; the in-app list de-duplicates it, and so
-  /// does the tray notification.
+
   final Set<String> _shownLocalIds = <String>{};
   static const int _maxShownLocalIds = 200;
 
@@ -69,10 +61,8 @@ class NotificationService {
     _initialized = true;
     _repository = TouristNotificationsRepository.instance;
 
-    // 1) الصلاحية
     await _messaging.requestPermission(alert: true, badge: true, sound: true);
 
-    // 2) إعداد الإشعارات المحلية + الضغط على الإشعار
     const androidInit = AndroidInitializationSettings('ic_notification');
     await _localNotifications.initialize(
       settings: const InitializationSettings(android: androidInit),
@@ -90,19 +80,15 @@ class NotificationService {
       _onTokenRefreshed,
     );
 
-    // 4) لما المستخدم يضغط على الإشعار (التطبيق في الخلفية)
     FirebaseMessaging.onMessageOpenedApp.listen(_onOpenedFromTray);
 
-    // 5) لما التطبيق كان مقفول وفتح من الإشعار
     final initial = await _messaging.getInitialMessage();
     if (initial != null) _onOpenedFromTray(initial);
 
-    // 6) قائمة الإشعارات داخل التطبيق تبدأ بعد Login وتتوقف بعد Logout
     _authSubscription = _auth.authStateChanges().listen(_onAuthChanged);
     await _onAuthChanged(_auth.currentUser);
   }
 
-  // ── auth-scoped listeners ────────────────────────────────────────────────
   Future<void> _onAuthChanged(User? user) async {
     final uid = user?.uid;
     if (uid == _boundUid) return;
@@ -112,7 +98,6 @@ class NotificationService {
     _shownLocalIds.clear();
     if (uid == null) return;
 
-    // التوكن بيتربط بحساب المستخدم في users/{uid}.fcmTokens
     try {
       final token = await _messaging.getToken();
       if (token != null && token.isNotEmpty) await _saveToken(token, uid);
@@ -148,7 +133,6 @@ class NotificationService {
     _boundToken = null;
   }
 
-  // ── tokens ───────────────────────────────────────────────────────────────
   Future<void> _saveToken(String token, String uid) async {
     await _userDoc(uid).set(<String, dynamic>{
       NotificationConstants.fcmTokensField: FieldValue.arrayUnion(<String>[
@@ -175,7 +159,6 @@ class NotificationService {
   DocumentReference<Map<String, dynamic>> _userDoc(String uid) =>
       _firestore.collection(NotificationConstants.usersCollection).doc(uid);
 
-  // ── display + navigation ─────────────────────────────────────────────────
   void _onForegroundMessage(RemoteMessage message) {
     final notification = message.notification;
     final target = NotificationTarget.fromData(message.data);
@@ -199,8 +182,6 @@ class NotificationService {
   }
 
   void _onNewInAppItem(NotificationItem item) {
-    // Derived chat rows point at the chat document through `targetId`.
-    // Suppress only that room; unrelated chats keep notifying normally.
     if (item.type == NotificationConstants.typeChat &&
         ActiveChatTracker.instance.isActive(item.targetId)) {
       return;
